@@ -22,3 +22,10 @@ In this repository, open **Settings → Pages**, choose **Deploy from a branch**
 
 ## Privacy and safety
 PaiD does not promise third-party tools are free forever. Review the terms and privacy practices of external services before uploading sensitive files. Use official software sources and verify engineering drawings before use.
+
+
+## Parametric Model Studio
+
+The development branch includes a local, browser-based starter modeller at `modeller.html`. It can create rectangular block and cylinder meshes from millimetre dimensions, preview the geometry, validate dimension inputs, and export an ASCII STL file. The tool does not upload model data and does not require an API key or paid service.
+
+The automated Chromium workflow now exercises the modeller on a phone-sized viewport, changes cylinder dimensions, exports an STL, and checks that invalid dimensions are rejected. This verifies the browser interaction and STL file structure; it does **not** certify the mesh for manufacturing or replace CAD inspection. Photo-to-3D conversion, complex parts, assemblies, feature-history editing, and native DWG/DXF export remain future work.
