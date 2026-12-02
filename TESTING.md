@@ -8,13 +8,17 @@ This checklist distinguishes automated build checks from real user-facing tests.
 - [ ] The converter UI and local bundle references are present.
 - [ ] The built bundle loads the PDF.js worker from a local asset.
 
+## Automated browser checks
+- [x] Chromium smoke test converts generated vector-PDF rectangle and curve fixtures and checks the downloaded DXF entities.
+- [x] Phone-sized Chromium smoke test opens Parametric Model Studio, changes dimensions, exports an ASCII STL, and rejects an invalid dimension.
+
 ## Manual tests — NOT YET VERIFIED
-- [ ] A real browser successfully converts a known vector PDF.
 - [ ] The generated DXF opens in a CAD program and its geometry, dimensions, text and scale have been checked.
 - [ ] A scanned/image-only PDF fails clearly without producing a misleading result.
+- [ ] The exported STL opens in a CAD/mesh application and its units, dimensions, normals and geometry have been inspected.
 - [ ] The PWA installs and opens again with Wi-Fi and mobile data turned off.
 - [ ] PDF-to-DXF conversion succeeds offline after the required local assets have been cached.
-- [ ] Phone-sized and desktop layouts have both been checked.
+- [ ] Phone-sized and desktop layouts have both been checked on physical devices.
 
 ## Manual browser test
 1. Open the deployed HTTPS site in a supported browser after the converter branch has been reviewed and deployed.
