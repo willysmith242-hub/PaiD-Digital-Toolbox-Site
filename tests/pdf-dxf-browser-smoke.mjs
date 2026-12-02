@@ -73,6 +73,26 @@ try {
   const curveEntities = curveStart >= 0 ? curveDxf.slice(curveStart).split(/ENDSEC/)[0] : "";
   const curveLineCount = (curveEntities.match(/(?:^|\r?\n)0\r?\nLINE\r?\n/g) || []).length;
   if (curveLineCount < 1) throw new Error("Curve PDF produced no LINE geometry; entities: " + curveEntities.slice(0, 2000));
+  // Verify the local parametric modeller and its STL export on a phone-sized viewport.
+  await page.goto("http://127.0.0.1:4173/modeller.html", { waitUntil: "networkidle" });
+  await page.locator("#model-preview polygon").first().waitFor({ state: "attached" });
+  await page.locator("#shape").selectOption("cylinder");
+  await page.locator("#diameter").fill("60");
+  await page.locator("#cylinder-height").fill("90");
+  await page.locator("#model-preview polygon").first().waitFor({ state: "attached" });
+  const stlPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const stlDownload = await stlPromise;
+  const stlPath = await stlDownload.path();
+  const stlText = await (await import("node:fs/promises")).readFile(stlPath, "utf8");
+  if (!stlText.startsWith("solid paid_parametric_model") || !stlText.includes("endsolid paid_parametric_model") || !stlText.includes("facet normal")) {
+    throw new Error("Parametric modeller did not export a recognizable ASCII STL mesh.");
+  }
+  await page.locator("#shape").selectOption("box");
+  await page.locator("#length").fill("0");
+  if (!(await page.locator("#studio-status").innerText()).includes("must be between")) {
+    throw new Error("Parametric modeller accepted an invalid dimension.");
+  }
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
   console.log("Mobile browser conversion succeeded: rectangle PDF emitted " + lineCount + " LINE and " + textCount + " TEXT entities; curve PDF emitted " + curveLineCount + " LINE entities.");
 } finally {
