@@ -11,7 +11,8 @@ const CORE_FILES = [
   "./paid-toolbox-icon.svg",
   "./offline.html",
   "./offline-guide.html",
-  "./software-library.html"
+  "./software-library.html",
+  "./modeller.html"
 ];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
