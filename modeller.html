@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b25">
+  <meta name="description" content="Create simple dimension-driven 3D box and cylinder models locally and export STL meshes.">
+  <title>Parametric Model Studio | PaiD Digital Toolbox</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./paid-toolbox-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .studio{max-width:1100px;margin:0 auto;padding:42px 20px 70px}
+    .studio-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}
+    .studio-head h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.4px;margin:0}
+    .studio-head p{color:var(--muted);font-size:13px;max-width:520px}
+    .studio-grid{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:18px}
+    .studio-panel,.preview-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+    .studio-panel h2,.preview-panel h2{font-size:17px;margin:0 0 16px}
+    .studio-panel label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:14px 0 6px}
+    .studio-panel input,.studio-panel select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+    .dimension-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .dimension-grid label{font-size:11px}
+    .dimension-grid input{min-width:0}
+    .preview-stage{width:100%;min-height:330px;display:grid;place-items:center;background:linear-gradient(145deg,#f7faf6,#edf3ee);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    #model-preview{width:100%;height:auto;max-height:430px}
+    .preview-caption{font-size:11px;color:var(--muted);margin:12px 0 0}
+    .studio-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .studio-actions button{border:0;border-radius:8px;padding:12px 16px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+    .download-button{background:var(--green);color:#fff}
+    .reset-button{background:#edf3ed;color:var(--ink)}
+    .studio-status{font-size:12px;color:var(--muted);min-height:22px;margin:13px 0 0}
+    .studio-note{font-size:11px;line-height:1.7;color:var(--muted);background:#f7f8f4;border-radius:9px;padding:13px;margin-top:18px}
+    .back-link{font-size:12px;color:var(--green);font-weight:700;text-decoration:none}
+    @media(max-width:760px){.studio-grid{grid-template-columns:1fr}.studio-head{align-items:flex-start;flex-direction:column}.preview-stage{min-height:260px}.studio-panel,.preview-panel{padding:17px}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html"><span class="brand-mark">P</span><span>PaiD <b>Digital Toolbox</b></span></a>
+    <nav aria-label="Main navigation"><a href="./index.html#toolbox">Toolbox</a><a href="./index.html#calculators">Calculators</a><a href="./offline-guide.html">Offline guide</a></nav>
+  </header>
+  <main class="studio">
+    <div class="studio-head">
+      <div><p class="eyebrow">LOCAL ENGINEERING TOOL</p><h1>Parametric Model Studio</h1><p>Build a simple 3D starter model from dimensions. Everything runs in this browser; no account, upload or paid API is needed.</p></div>
+      <a class="back-link" href="./index.html">← Back to toolbox</a>
+    </div>
+    <div class="studio-grid">
+      <section class="studio-panel" aria-labelledby="model-controls-title">
+        <h2 id="model-controls-title">Model dimensions</h2>
+        <label for="shape">Basic shape</label>
+        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option></select>
+        <div id="box-dimensions">
+          <div class="dimension-grid">
+            <div><label for="length">Length (mm)</label><input id="length" type="number" min="1" max="100000" step="any" value="120"></div>
+            <div><label for="width">Width (mm)</label><input id="width" type="number" min="1" max="100000" step="any" value="80"></div>
+            <div><label for="height">Height (mm)</label><input id="height" type="number" min="1" max="100000" step="any" value="50"></div>
+          </div>
+        </div>
+        <div id="cylinder-dimensions" hidden>
+          <div class="dimension-grid">
+            <div><label for="diameter">Diameter (mm)</label><input id="diameter" type="number" min="1" max="100000" step="any" value="80"></div>
+            <div><label for="cylinder-height">Height (mm)</label><input id="cylinder-height" type="number" min="1" max="100000" step="any" value="100"></div>
+            <div><label for="segments">Segments</label><input id="segments" type="number" min="12" max="96" step="1" value="36"></div>
+          </div>
+        </div>
+        <div class="studio-actions">
+          <button class="download-button" id="export-stl" type="button">Export STL</button>
+          <button class="reset-button" id="reset-model" type="button">Reset dimensions</button>
+        </div>
+        <p class="studio-status" id="studio-status" role="status" aria-live="polite">Ready. Dimensions are in millimetres.</p>
+        <div class="studio-note"><strong>Important:</strong> This is a starter geometry tool, not a full CAD system. STL is a mesh format, not an editable feature-history model. Check units, dimensions and mesh integrity in your CAD software before engineering, fabrication or construction use.</div>
+      </section>
+      <section class="preview-panel" aria-labelledby="preview-title">
+        <h2 id="preview-title">3D preview</h2>
+        <div class="preview-stage"><svg id="model-preview" viewBox="0 0 600 420" role="img" aria-label="Preview of the generated three-dimensional model"></svg></div>
+        <p class="preview-caption" id="preview-caption">Rectangular block · 120 × 80 × 50 mm</p>
+      </section>
+    </div>
+    <p class="studio-note">Photo-to-3D conversion, complex mechanical parts, holes, threads, assemblies and native DWG/DXF export are not included in this first version. The next stage can add more primitives and dimensioned sketch tools without sending your drawings or photos to a server.</p>
+  </main>
+  <script>
+  (() => {
+    const byId = id => document.getElementById(id);
+    const shape = byId("shape"), preview = byId("model-preview"), status = byId("studio-status");
+    const inputs = ["length","width","height","diameter","cylinder-height","segments"].map(byId);
+    const fmt = n => Number(n.toFixed(2)).toString();
+    function readNumber(id, min, max, integer) {
+      const input = byId(id), value = Number(input.value);
+      if (input.value.trim() === "" || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+        throw new Error(input.previousElementSibling.textContent + " must be between " + min + " and " + max + (integer ? " and a whole number" : ""));
+      }
+      return value;
+    }
+    function makeMesh() {
+      if (shape.value === "box") {
+        const x=readNumber("length",1,100000,false)/2, y=readNumber("width",1,100000,false)/2, z=readNumber("height",1,100000,false)/2;
+        const v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+        const f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+        return {vertices:v,faces:f,label:"Rectangular block · "+fmt(x*2)+" × "+fmt(y*2)+" × "+fmt(z*2)+" mm"};
+      }
+      const radius=readNumber("diameter",1,100000,false)/2, height=readNumber("cylinder-height",1,100000,false), segments=readNumber("segments",12,96,true);
+      const v=[];
+      for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;v.push([radius*Math.cos(a),radius*Math.sin(a),0]);}
+      for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;v.push([radius*Math.cos(a),radius*Math.sin(a),height]);}
+      const bottom=v.length;v.push([0,0,0]);const top=v.length;v.push([0,0,height]);
+      const f=[];
+      for(let i=0;i<segments;i++){const j=(i+1)%segments;f.push([i,j,segments+j],[i,segments+j,segments+i],[bottom,j,i],[top,segments+i,segments+j]);}
+      return {vertices:v,faces:f,label:"Cylinder · Ø"+fmt(radius*2)+" × "+fmt(height)+" mm · "+segments+" segments"};
+    }
+    function project(p, scale) { return [300+(p[0]-p[1])*scale*0.72, 220+(p[0]+p[1])*scale*0.36-p[2]*scale*0.9]; }
+    function render(mesh) {
+      const max=Math.max(...mesh.vertices.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]),Math.abs(p[2]))),1);
+      const scale=165/max;
+      const faces=mesh.faces.map(face=>({face,depth:face.reduce((sum,i)=>sum+mesh.vertices[i][0]+mesh.vertices[i][1]+mesh.vertices[i][2],0)/3}));
+      faces.sort((a,b)=>a.depth-b.depth);
+      const polys=faces.map((item,index)=>{
+        const pts=item.face.map(i=>project(mesh.vertices[i],scale).map(fmt).join(",")).join(" ");
+        const shade=160+(index%4)*15;
+        return '<polygon points="'+pts+'" fill="rgb('+shade+','+(shade+18)+','+shade+')" stroke="#315b49" stroke-width="1.5" stroke-linejoin="round"/>';
+      }).join("");
+      preview.innerHTML='<rect x="0" y="0" width="600" height="420" fill="transparent"/>'+polys;
+      byId("preview-caption").textContent=mesh.label;
+    }
+    function refresh() {
+      try { const mesh=makeMesh();render(mesh);status.textContent="Model updated. Ready to export an STL mesh.";status.style.color=""; }
+      catch(error){status.textContent=error.message;status.style.color="#a33";preview.innerHTML="";}
+    }
+    function normal(a,b,c) {
+      const u=b.map((v,i)=>v-a[i]), w=c.map((v,i)=>v-a[i]);
+      const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      const len=Math.hypot(...n)||1;return n.map(v=>v/len);
+    }
+    function exportStl() {
+      try {
+        const mesh=makeMesh(), lines=["solid paid_parametric_model"];
+        for(const face of mesh.faces){const a=mesh.vertices[face[0]],b=mesh.vertices[face[1]],c=mesh.vertices[face[2]],n=normal(a,b,c);
+          lines.push(" facet normal "+n.map(fmt).join(" "),"  outer loop","   vertex "+a.map(fmt).join(" "),"   vertex "+b.map(fmt).join(" "),"   vertex "+c.map(fmt).join(" "),"  endloop"," endfacet");
+        }
+        lines.push("endsolid paid_parametric_model");
+        const blob=new Blob([lines.join("\n")],{type:"model/stl"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url;a.download="paid-parametric-model.stl";a.click();URL.revokeObjectURL(url);
+        status.textContent="STL export created locally. Verify the mesh and units in CAD before use.";
+      } catch(error){status.textContent=error.message;status.style.color="#a33";}
+    }
+    function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;toggle();refresh();}
+    function toggle(){const box=shape.value==="box";byId("box-dimensions").hidden=!box;byId("cylinder-dimensions").hidden=box;}
+    shape.addEventListener("change",()=>{toggle();refresh();});
+    inputs.forEach(input=>input.addEventListener("input",refresh));
+    byId("export-stl").addEventListener("click",exportStl);byId("reset-model").addEventListener("click",reset);
+    refresh();
+  })();
+  </script>
+</body>
+</html>
