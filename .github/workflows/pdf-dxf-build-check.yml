@@ -2,7 +2,7 @@ name: PDF-to-DXF build check
 
 on:
   push:
-    branches: ["feature/pdf-dxf-engine"]
+    branches: ["feature/pdf-dxf-engine", "development/toolbox-2026-12-02"]
   pull_request:
     branches: ["main"]
 
