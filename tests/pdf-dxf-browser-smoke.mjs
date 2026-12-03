@@ -118,9 +118,9 @@ try {
   await page.locator("#export-stl").click();
   const sphereDownload = await sphereDownloadPromise;
   const sphereStl = await (await import("node:fs/promises")).readFile(await sphereDownload.path(), "utf8");
-  const sphereFacets = (sphereStl.match(/\\bfacet normal\\b/g) || []).length;
+  const sphereFacets = (sphereStl.match(/\bfacet normal\b/g) || []).length;
   if (sphereFacets !== 1224) throw new Error("Sphere STL should contain 1224 triangular facets for 36 segments; found " + sphereFacets);
-  const sphereVertices = [...sphereStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const sphereVertices = [...sphereStl.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   const sphereBounds = [0,1,2].map(axis => [Math.min(...sphereVertices.map(v => v[axis])),Math.max(...sphereVertices.map(v => v[axis]))]);
   if (sphereBounds.some(bound => Math.abs(bound[0] + 30) > 0.001 || Math.abs(bound[1] - 30) > 0.001)) {
     throw new Error("Sphere STL bounds do not match requested Ø60 mm: " + JSON.stringify(sphereBounds));
