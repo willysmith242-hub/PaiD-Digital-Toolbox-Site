@@ -98,6 +98,20 @@ try {
       Math.abs(bounds[2][0]) > 0.001 || Math.abs(bounds[2][1] - 90) > 0.001) {
     throw new Error("Cylinder STL bounds do not match requested Ø60 × 90 mm: " + JSON.stringify(bounds));
   }
+  await page.locator("#shape").selectOption("cone");
+  const coneDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const coneDownload = await coneDownloadPromise;
+  const coneStl = await (await import("node:fs/promises")).readFile(await coneDownload.path(), "utf8");
+  const coneFacets = (coneStl.match(/\\bfacet normal\\b/g) || []).length;
+  if (coneFacets !== 72) throw new Error("Cone STL should contain 72 triangular facets for 36 segments; found " + coneFacets);
+  const coneVertices = [...coneStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const coneBounds = [0,1,2].map(axis => [Math.min(...coneVertices.map(v => v[axis])),Math.max(...coneVertices.map(v => v[axis]))]);
+  if (Math.abs(coneBounds[0][0] + 30) > 0.001 || Math.abs(coneBounds[0][1] - 30) > 0.001 ||
+      Math.abs(coneBounds[1][0] + 30) > 0.001 || Math.abs(coneBounds[1][1] - 30) > 0.001 ||
+      Math.abs(coneBounds[2][0]) > 0.001 || Math.abs(coneBounds[2][1] - 90) > 0.001) {
+    throw new Error("Cone STL bounds do not match requested Ø60 × 90 mm: " + JSON.stringify(coneBounds));
+  }
   await page.locator("#shape").selectOption("box");
   await page.locator("#length").fill("120");
   await page.locator("#width").fill("80");
