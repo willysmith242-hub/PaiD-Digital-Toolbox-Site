@@ -88,9 +88,9 @@ try {
   if (!stlText.startsWith("solid paid_parametric_model") || !stlText.includes("endsolid paid_parametric_model") || !stlText.includes("facet normal")) {
     throw new Error("Parametric modeller did not export a recognizable ASCII STL mesh.");
   }
-  const cylinderFacets = (stlText.match(/\\bfacet normal\\b/g) || []).length;
+  const cylinderFacets = (stlText.match(/\bfacet normal\b/g) || []).length;
   if (cylinderFacets !== 144) throw new Error("Cylinder STL should contain 144 triangular facets for 36 segments; found " + cylinderFacets);
-  const cylinderVertices = [...stlText.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const cylinderVertices = [...stlText.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   if (cylinderVertices.length !== cylinderFacets * 3) throw new Error("Cylinder STL facet/vertex count is inconsistent.");
   const bounds = [0,1,2].map(axis => [Math.min(...cylinderVertices.map(v => v[axis])),Math.max(...cylinderVertices.map(v => v[axis]))]);
   if (Math.abs(bounds[0][0] + 30) > 0.001 || Math.abs(bounds[0][1] - 30) > 0.001 ||
@@ -106,9 +106,9 @@ try {
   await page.locator("#export-stl").click();
   const boxDownload = await boxDownloadPromise;
   const boxStl = await (await import("node:fs/promises")).readFile(await boxDownload.path(), "utf8");
-  const boxFacets = (boxStl.match(/\\bfacet normal\\b/g) || []).length;
+  const boxFacets = (boxStl.match(/\bfacet normal\b/g) || []).length;
   if (boxFacets !== 12) throw new Error("Rectangular block STL should contain 12 triangular facets; found " + boxFacets);
-  const boxVertices = [...boxStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const boxVertices = [...boxStl.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   const boxBounds = [0,1,2].map(axis => [Math.min(...boxVertices.map(v => v[axis])),Math.max(...boxVertices.map(v => v[axis]))]);
   if (JSON.stringify(boxBounds) !== JSON.stringify([[-60,60],[-40,40],[-25,25]])) {
     throw new Error("Block STL bounds do not match requested 120 × 80 × 50 mm: " + JSON.stringify(boxBounds));
