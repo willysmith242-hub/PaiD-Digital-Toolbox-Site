@@ -144,9 +144,9 @@ try {
   await page.locator("#export-stl").click();
   const hexDownload = await hexDownloadPromise;
   const hexStl = await (await import("node:fs/promises")).readFile(await hexDownload.path(), "utf8");
-  const hexFacets = (hexStl.match(/\\bfacet normal\\b/g) || []).length;
+  const hexFacets = (hexStl.match(/\bfacet normal\b/g) || []).length;
   if (hexFacets !== 24) throw new Error("Hexagonal prism STL should contain 24 triangular facets; found " + hexFacets);
-  const hexVertices = [...hexStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const hexVertices = [...hexStl.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   const hexBounds = [0,1,2].map(axis => [Math.min(...hexVertices.map(v => v[axis])),Math.max(...hexVertices.map(v => v[axis]))]);
   if (Math.abs(hexBounds[0][0] + 30) > 0.001 || Math.abs(hexBounds[0][1] - 30) > 0.001 ||
       Math.abs(hexBounds[1][0] + 25.980762) > 0.001 || Math.abs(hexBounds[1][1] - 25.980762) > 0.001 ||
