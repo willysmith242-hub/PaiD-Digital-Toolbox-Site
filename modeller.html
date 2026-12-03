@@ -49,7 +49,7 @@
       <section class="studio-panel" aria-labelledby="model-controls-title">
         <h2 id="model-controls-title">Model dimensions</h2>
         <label for="shape">Basic shape</label>
-        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option></select>
+        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option></select>
         <div id="box-dimensions">
           <div class="dimension-grid">
             <div><label for="length">Length (mm)</label><input id="length" type="number" min="1" max="100000" step="any" value="120"></div>
@@ -100,6 +100,15 @@
         return {vertices:v,faces:f,label:"Rectangular block · "+fmt(x*2)+" × "+fmt(y*2)+" × "+fmt(z*2)+" mm"};
       }
       const radius=readNumber("diameter",1,100000,false)/2, height=readNumber("cylinder-height",1,100000,false), segments=readNumber("segments",12,96,true);
+      if (shape.value === "cone") {
+        const vertices=[];
+        for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;vertices.push([radius*Math.cos(a),radius*Math.sin(a),0]);}
+        const apex=vertices.length;vertices.push([0,0,height]);
+        const bottom=vertices.length;vertices.push([0,0,0]);
+        const faces=[];
+        for(let i=0;i<segments;i++){const j=(i+1)%segments;faces.push([i,j,apex],[bottom,j,i]);}
+        return {vertices,faces,label:"Cone · Ø"+fmt(radius*2)+" × "+fmt(height)+" mm · "+segments+" segments"};
+      }
       const v=[];
       for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;v.push([radius*Math.cos(a),radius*Math.sin(a),0]);}
       for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;v.push([radius*Math.cos(a),radius*Math.sin(a),height]);}
