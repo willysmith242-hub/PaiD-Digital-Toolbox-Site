@@ -125,6 +125,18 @@ try {
   if (sphereBounds.some(bound => Math.abs(bound[0] + 30) > 0.001 || Math.abs(bound[1] - 30) > 0.001)) {
     throw new Error("Sphere STL bounds do not match requested Ø60 mm: " + JSON.stringify(sphereBounds));
   }
+  // Every sphere triangle must have a non-degenerate outward-facing normal.
+  for (let i = 0; i < sphereVertices.length; i += 3) {
+    const [a,b,c] = sphereVertices.slice(i,i+3);
+    const u = b.map((v,j) => v-a[j]), v = c.map((value,j) => value-a[j]);
+    const n = [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const center = a.map((value,j) => (value+b[j]+c[j])/3);
+    const normalLength = Math.hypot(...n);
+    const outwardDot = n.reduce((sum,value,j) => sum+value*center[j],0);
+    if (normalLength < 1e-8 || outwardDot <= 0) {
+      throw new Error("Sphere STL contains a degenerate or inward-facing triangle at vertex " + i);
+    }
+  }
   await page.locator("#shape").selectOption("box");
   await page.locator("#length").fill("120");
   await page.locator("#width").fill("80");
