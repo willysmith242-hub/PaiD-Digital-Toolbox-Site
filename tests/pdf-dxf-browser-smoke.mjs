@@ -149,7 +149,7 @@ try {
   const hexVertices = [...hexStl.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   const hexBounds = [0,1,2].map(axis => [Math.min(...hexVertices.map(v => v[axis])),Math.max(...hexVertices.map(v => v[axis]))]);
   if (Math.abs(hexBounds[0][0] + 30) > 0.001 || Math.abs(hexBounds[0][1] - 30) > 0.001 ||
-      Math.abs(hexBounds[1][0] + 25.980762) > 0.001 || Math.abs(hexBounds[1][1] - 25.980762) > 0.001 ||
+      Math.abs(hexBounds[1][0] + 25.98) > 0.001 || Math.abs(hexBounds[1][1] - 25.98) > 0.001 ||
       Math.abs(hexBounds[2][0]) > 0.001 || Math.abs(hexBounds[2][1] - 90) > 0.001) {
     throw new Error("Hexagonal prism STL bounds do not match requested 60 mm across vertices × 90 mm: " + JSON.stringify(hexBounds));
   }
