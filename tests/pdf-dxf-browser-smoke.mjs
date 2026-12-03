@@ -117,6 +117,29 @@ try {
   if (!(await page.locator("#studio-status").innerText()).includes("must be between")) {
     throw new Error("Parametric modeller accepted an invalid dimension.");
   }
+  // Verify that the service worker caches the modeller and can reopen it offline.
+  await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable in this browser.");
+    await navigator.serviceWorker.register("/service-worker.js");
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    if (navigator.serviceWorker.controller) return;
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Service worker did not take control after reload.")), 10000);
+      navigator.serviceWorker.addEventListener("controllerchange", () => { clearTimeout(timeout); resolve(); }, { once: true });
+    });
+  });
+  await page.context().setOffline(true);
+  try {
+    await page.goto("http://127.0.0.1:4173/modeller.html", { waitUntil: "networkidle" });
+    await page.locator("#shape").waitFor({ state: "visible" });
+    await page.locator("#model-preview polygon").first().waitFor({ state: "attached" });
+    if (!(await page.title()).includes("Parametric Model Studio")) throw new Error("Offline modeller page title is missing.");
+  } finally {
+    await page.context().setOffline(false);
+  }
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
   console.log("Mobile browser conversion succeeded: rectangle PDF emitted " + lineCount + " LINE and " + textCount + " TEXT entities; curve PDF emitted " + curveLineCount + " LINE entities.");
 } finally {
