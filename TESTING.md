@@ -11,6 +11,7 @@ This checklist distinguishes automated build checks from real user-facing tests.
 ## Automated browser checks
 - [x] Chromium smoke test converts generated vector-PDF rectangle and curve fixtures and checks the downloaded DXF entities.
 - [x] Phone-sized Chromium smoke test opens Parametric Model Studio, changes dimensions, exports an ASCII STL, and rejects an invalid dimension.
+- [x] Chromium registers the service worker, reloads the modeller from its cache, disables network access, and reopens the modeller offline.
 
 ## Manual tests — NOT YET VERIFIED
 - [ ] The generated DXF opens in a CAD program and its geometry, dimensions, text and scale have been checked.
