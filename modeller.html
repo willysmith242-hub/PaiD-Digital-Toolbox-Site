@@ -99,7 +99,27 @@
         const f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
         return {vertices:v,faces:f,label:"Rectangular block · "+fmt(x*2)+" × "+fmt(y*2)+" × "+fmt(z*2)+" mm"};
       }
-      const radius=readNumber("diameter",1,100000,false)/2, height=readNumber("cylinder-height",1,100000,false), segments=readNumber("segments",12,96,true);
+      const radius=readNumber("diameter",1,100000,false)/2, segments=readNumber("segments",12,96,true);
+      if (shape.value === "sphere") {
+        const rings=Math.max(6,Math.floor(segments/2)), vertices=[[0,0,radius]], faces=[];
+        for(let ring=1;ring<rings;ring++){
+          const phi=Math.PI*ring/rings;
+          for(let i=0;i<segments;i++){
+            const theta=2*Math.PI*i/segments;
+            vertices.push([radius*Math.sin(phi)*Math.cos(theta),radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi)]);
+          }
+        }
+        const south=vertices.length;vertices.push([0,0,-radius]);
+        for(let i=0;i<segments;i++)faces.push([0,1+i,1+(i+1)%segments]);
+        for(let ring=0;ring<rings-2;ring++){
+          const start=1+ring*segments,next=start+segments;
+          for(let i=0;i<segments;i++){const j=(i+1)%segments;faces.push([start+i,next+i,next+j],[start+i,next+j,start+j]);}
+        }
+        const last=1+(rings-2)*segments;
+        for(let i=0;i<segments;i++)faces.push([last+i,south,last+(i+1)%segments]);
+        return {vertices,faces,label:"Sphere · Ø"+fmt(radius*2)+" mm · "+segments+" segments"};
+      }
+      const height=readNumber("cylinder-height",1,100000,false);
       if (shape.value === "cone") {
         const vertices=[];
         for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;vertices.push([radius*Math.cos(a),radius*Math.sin(a),0]);}
