@@ -137,6 +137,22 @@ try {
       throw new Error("Sphere STL contains a degenerate or inward-facing triangle at vertex " + i);
     }
   }
+  await page.locator("#shape").selectOption("hex-prism");
+  await page.locator("#diameter").fill("60");
+  await page.locator("#cylinder-height").fill("90");
+  const hexDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const hexDownload = await hexDownloadPromise;
+  const hexStl = await (await import("node:fs/promises")).readFile(await hexDownload.path(), "utf8");
+  const hexFacets = (hexStl.match(/\\bfacet normal\\b/g) || []).length;
+  if (hexFacets !== 24) throw new Error("Hexagonal prism STL should contain 24 triangular facets; found " + hexFacets);
+  const hexVertices = [...hexStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const hexBounds = [0,1,2].map(axis => [Math.min(...hexVertices.map(v => v[axis])),Math.max(...hexVertices.map(v => v[axis]))]);
+  if (Math.abs(hexBounds[0][0] + 30) > 0.001 || Math.abs(hexBounds[0][1] - 30) > 0.001 ||
+      Math.abs(hexBounds[1][0] + 25.980762) > 0.001 || Math.abs(hexBounds[1][1] - 25.980762) > 0.001 ||
+      Math.abs(hexBounds[2][0]) > 0.001 || Math.abs(hexBounds[2][1] - 90) > 0.001) {
+    throw new Error("Hexagonal prism STL bounds do not match requested 60 mm across vertices × 90 mm: " + JSON.stringify(hexBounds));
+  }
   await page.locator("#shape").selectOption("box");
   await page.locator("#length").fill("120");
   await page.locator("#width").fill("80");
