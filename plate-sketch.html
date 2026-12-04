@@ -40,9 +40,11 @@
         <label for="plate-length">Overall length (mm)</label><input id="plate-length" type="number" min="10" max="100000" step="any" value="200">
         <label for="plate-width">Overall width (mm)</label><input id="plate-width" type="number" min="10" max="100000" step="any" value="100">
         <label for="plate-thickness">Thickness (mm, reference only)</label><input id="plate-thickness" type="number" min="0.1" max="10000" step="any" value="10">
-        <label for="hole-diameter">Hole diameter (mm)</label><input id="hole-diameter" type="number" min="1" max="10000" step="any" value="12">
+        <label for="hole-diameter">Hole width / diameter (mm)</label><input id="hole-diameter" type="number" min="1" max="10000" step="any" value="12">
+        <label for="hole-shape">Opening shape</label><select id="hole-shape"><option value="round">Round holes</option><option value="slot">Horizontal slots</option></select>
+        <label for="slot-length">Overall slot length (mm)</label><input id="slot-length" type="number" min="1" max="10000" step="any" value="24">
         <label for="edge-offset">Hole centre offset from each applicable edge (mm)</label><input id="edge-offset" type="number" min="1" max="50000" step="any" value="20">
-        <label for="hole-pattern">Hole pattern</label><select id="hole-pattern"><option value="2">2 holes, centred on width</option><option value="4">4 corner holes</option></select>
+        <label for="hole-pattern">Hole pattern</label><select id="hole-pattern"><option value="2">2 holes, centred on width</option><option value="4">4 corner holes</option><option value="6">6 holes, 3 × 2 pattern</option></select>
         <div class="plate-actions"><button id="export-dxf" type="button">Export DXF</button><button id="reset-plate" type="button">Reset</button></div>
         <p id="plate-status" role="status" aria-live="polite">Ready. All dimensions are in millimetres.</p>
       </section>
@@ -53,7 +55,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const ids = ["plate-length","plate-width","plate-thickness","hole-diameter","edge-offset","hole-pattern"];
+  const ids = ["plate-length","plate-width","plate-thickness","hole-diameter","edge-offset","hole-pattern","hole-shape","slot-length"];
   const number = (id,min,max) => {
     const raw=$(id).value, n=Number(raw);
     if(raw.trim()==="" || !Number.isFinite(n) || n<min || n>max) throw new Error($(id).previousElementSibling.textContent+" must be between "+min+" and "+max+".");
@@ -62,36 +64,41 @@
   function geometry(){
     const length=number("plate-length",10,100000), width=number("plate-width",10,100000);
     const thickness=number("plate-thickness",0.1,10000), diameter=number("hole-diameter",1,10000), offset=number("edge-offset",1,50000);
-    const count=number("hole-pattern",2,4), radius=diameter/2;
-    if(count!==2 && count!==4) throw new Error("Choose a 2-hole or 4-hole pattern.");
+    const count=number("hole-pattern",2,6), shape=$("hole-shape").value, slotLength=shape==="slot"?number("slot-length",1,10000):diameter, radius=diameter/2;
+    if(![2,4,6].includes(count)) throw new Error("Choose a 2-hole, 4-hole or 6-hole pattern.");
+    if(!["round","slot"].includes(shape)) throw new Error("Choose round holes or horizontal slots.");
+    if(shape==="slot" && slotLength<diameter) throw new Error("Slot length must be at least its width.");
     if(offset<=radius) throw new Error("Hole centre offset must be greater than the hole radius.");
     if(offset>=length/2) throw new Error("Hole centre offset must be less than half the plate length.");
-    if(count===4 && offset>=width/2) throw new Error("For four holes, offset must be less than half the plate width.");
-    if(count===4 && (length-2*offset<=diameter || width-2*offset<=diameter)) throw new Error("Four-hole spacing must exceed the hole diameter.");
-    if(count===2 && width<=diameter) throw new Error("Plate width must exceed the hole diameter.");
-    const x=length/2-offset, ys=count===2?[0]:[width/2-offset,-(width/2-offset)];
-    const holes=ys.flatMap(y=>[[-x,y],[x,y]]);
-    return {length,width,thickness,diameter,offset,holes};
+    if(count>=4 && offset>=width/2) throw new Error("For four- and six-hole patterns, offset must be less than half the plate width.");
+    const endX=length/2-offset, endY=width/2-offset, openingLength=shape==="slot"?slotLength:diameter;
+    if(count===2 && width<=openingLength) throw new Error("Plate width must exceed the opening length.");
+    if(count===4 && (length-2*offset<=openingLength || width-2*offset<=diameter)) throw new Error("Four-hole spacing must exceed the opening size.");
+    if(count===6 && (length-2*offset<=2*openingLength || width-2*offset<=diameter)) throw new Error("Six-hole pattern needs enough room for three columns and two rows.");
+    const xs=count===6?[-endX,0,endX]:[-endX,endX], ys=count===2?[0]:[endY,-endY];
+    const holes=ys.flatMap(y=>xs.map(x=>[x,y]));
+    return {length,width,thickness,diameter,offset,slotLength,shape,holes};
   }
   function render(){
     try{
       const g=geometry(), scale=Math.min(500/g.length,300/g.width), w=g.length*scale,h=g.width*scale,x=(640-w)/2,y=(400-h)/2+12;
-      const circles=g.holes.map(([hx,hy])=>'<circle cx="'+(320+hx*scale)+'" cy="'+(212-hy*scale)+'" r="'+(g.diameter*scale/2)+'" fill="none" stroke="#315b49" stroke-width="2.5"/>').join("");
-      $("plate-drawing").innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e7eee8" stroke="#315b49" stroke-width="3"/>'+circles+
+      const openings=g.holes.map(([hx,hy])=>g.shape==="round" ? '<circle cx="'+(320+hx*scale)+'" cy="'+(212-hy*scale)+'" r="'+(g.diameter*scale/2)+'" fill="none" stroke="#315b49" stroke-width="2.5"/>' : '<rect x="'+(320+hx*scale-g.slotLength*scale/2+g.diameter*scale/2)+'" y="'+(212-hy*scale-g.diameter*scale/2)+'" width="'+((g.slotLength-g.diameter)*scale)+'" height="'+(g.diameter*scale)+'" rx="'+(g.diameter*scale/2)+'" fill="none" stroke="#315b49" stroke-width="2.5"/>').join("");
+      $("plate-drawing").innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e7eee8" stroke="#315b49" stroke-width="3"/>'+openings+
         '<text x="320" y="425" text-anchor="middle" font-size="13" fill="#315b49">'+g.length+' mm</text>'+
         '<text x="22" y="212" font-size="13" fill="#315b49" transform="rotate(-90 22 212)">'+g.width+' mm</text>';
-      $("plate-caption").textContent=g.length+" × "+g.width+" mm plate · "+g.thickness+" mm reference thickness · "+g.holes.length+" holes · Ø"+g.diameter+" mm";
+      $("plate-caption").textContent=g.length+" × "+g.width+" mm plate · "+g.thickness+" mm reference thickness · "+g.holes.length+" "+(g.shape==="slot"?"slots":"holes")+" · "+(g.shape==="slot"?"slot "+g.slotLength+" × "+g.diameter+" mm":"Ø"+g.diameter+" mm");
       $("plate-status").textContent="Valid layout. DXF export is ready."; $("plate-status").style.color="";
       return g;
     }catch(e){$("plate-drawing").innerHTML="";$("plate-status").textContent=e.message;$("plate-status").style.color="#a33";return null;}
   }
-  function dxfLine(x1,y1,x2,y2){return ["0","LINE","8","OUTLINE","10",x1,"20",y1,"30","0","11",x2,"21",y2,"31","0"].join("\n");}
+  function dxfLine(x1,y1,x2,y2,layer="OUTLINE"){return ["0","LINE","8",layer,"10",x1,"20",y1,"30","0","11",x2,"21",y2,"31","0"].join("\n");}
+  function dxfArc(x,y,r,start,end){return ["0","ARC","8","SLOTS","10",x,"20",y,"30","0","40",r,"50",start,"51",end].join("\n");}
   function exportDxf(){
     const g=render();if(!g)return;
     const l=g.length/2,w=g.width/2;
     const entities=[
       dxfLine(-l,-w,l,-w),dxfLine(l,-w,l,w),dxfLine(l,w,-l,w),dxfLine(-l,w,-l,-w),
-      ...g.holes.map(([x,y])=>["0","CIRCLE","8","HOLES","10",x,"20",y,"30","0","40",g.diameter/2].join("\n"))
+      ...g.holes.flatMap(([x,y])=>g.shape==="round" ? [["0","CIRCLE","8","HOLES","10",x,"20",y,"30","0","40",g.diameter/2].join("\n")] : (()=>{const half=(g.slotLength-g.diameter)/2,r=g.diameter/2,left=x-half,right=x+half;return [dxfLine(left,y+r,right,y+r,"SLOTS"),dxfLine(right,y-r,left,y-r,"SLOTS"),dxfArc(right,y,r,270,90),dxfArc(left,y,r,90,270)];})())
     ];
     const body=["0","SECTION","2","ENTITIES",...entities,"0","ENDSEC","0","EOF"].join("\n")+"\n";
     const blob=new Blob([body],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -99,7 +106,7 @@
     setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
     $("plate-status").textContent="R12 DXF created locally. Confirm drawing units and dimensions in CAD.";
   }
-  function reset(){ $("plate-length").value=200;$("plate-width").value=100;$("plate-thickness").value=10;$("hole-diameter").value=12;$("edge-offset").value=20;$("hole-pattern").value="2";render(); }
+  function reset(){ $("plate-length").value=200;$("plate-width").value=100;$("plate-thickness").value=10;$("hole-diameter").value=12;$("edge-offset").value=20;$("hole-pattern").value="2";$("hole-shape").value="round";$("slot-length").value=24;render(); }
   ids.forEach(id=>$(id).addEventListener("input",render));$("hole-pattern").addEventListener("change",render);
   $("export-dxf").addEventListener("click",exportDxf);$("reset-plate").addEventListener("click",reset);render();
 })();
