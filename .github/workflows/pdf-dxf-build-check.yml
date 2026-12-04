@@ -54,3 +54,4 @@ jobs:
           curl --fail --silent http://127.0.0.1:4173/ > /dev/null
           node tests/pdf-dxf-browser-smoke.mjs
           node tests/modeller-browser-smoke.mjs
+          node tests/plate-sketch-browser-smoke.mjs
