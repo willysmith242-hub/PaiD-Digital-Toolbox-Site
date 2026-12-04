@@ -49,7 +49,7 @@
       <section class="studio-panel" aria-labelledby="model-controls-title">
         <h2 id="model-controls-title">Model dimensions</h2>
         <label for="shape">Basic shape</label>
-        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="hex-prism">Hexagonal prism</option><option value="tri-prism">Triangular prism</option></select>
+        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="hex-prism">Hexagonal prism</option><option value="tri-prism">Triangular prism</option><option value="hollow-cylinder">Hollow cylinder / tube</option></select>
         <div id="box-dimensions">
           <div class="dimension-grid">
             <div><label for="length">Length (mm)</label><input id="length" type="number" min="1" max="100000" step="any" value="120"></div>
@@ -64,6 +64,7 @@
             <div><label for="segments">Segments</label><input id="segments" type="number" min="12" max="96" step="1" value="36"></div>
           </div>
         </div>
+        <div id="inner-diameter-dimensions" hidden><label for="inner-diameter">Inner diameter (mm)</label><input id="inner-diameter" type="number" min="0.1" max="99999" step="any" value="30"></div>
         <div class="studio-actions">
           <button class="download-button" id="export-stl" type="button">Export STL</button>
           <button class="reset-button" id="reset-model" type="button">Reset dimensions</button>
@@ -83,7 +84,7 @@
   (() => {
     const byId = id => document.getElementById(id);
     const shape = byId("shape"), preview = byId("model-preview"), status = byId("studio-status");
-    const inputs = ["length","width","height","diameter","cylinder-height","segments"].map(byId);
+    const inputs = ["length","width","height","diameter","cylinder-height","segments","inner-diameter"].map(byId);
     const fmt = n => Number(n.toFixed(2)).toString();
     function readNumber(id, min, max, integer) {
       const input = byId(id), value = Number(input.value);
@@ -118,6 +119,25 @@
         const last=1+(rings-2)*segments;
         for(let i=0;i<segments;i++)faces.push([last+i,south,last+(i+1)%segments]);
         return {vertices,faces,label:"Sphere · Ø"+fmt(radius*2)+" mm · "+segments+" segments"};
+      }
+      if (shape.value === "hollow-cylinder") {
+        const height=readNumber("cylinder-height",1,100000,false);
+        const innerRadius=readNumber("inner-diameter",0.1,99999,false)/2;
+        if (innerRadius >= radius) throw new Error("Inner diameter must be smaller than the outer diameter.");
+        const vertices=[];
+        for(let i=0;i<segments;i++){
+          const a=2*Math.PI*i/segments,co=Math.cos(a),si=Math.sin(a);
+          vertices.push([radius*co,radius*si,0],[radius*co,radius*si,height],
+            [innerRadius*co,innerRadius*si,0],[innerRadius*co,innerRadius*si,height]);
+        }
+        const faces=[];
+        for(let i=0;i<segments;i++){
+          const j=(i+1)%segments,ob=4*i,ot=ob+1,ib=ob+2,it=ob+3,nob=4*j,not=nob+1,nib=nob+2,nit=nob+3;
+          // Outer wall, inner wall, top annulus and bottom annulus.
+          faces.push([ob,nob,not],[ob,not,ot],[ib,nit,nib],[ib,it,nit],
+            [ot,not,nit],[ot,nit,it],[ob,ib,nib],[ob,nib,nob]);
+        }
+        return {vertices,faces,label:"Hollow cylinder · Ø"+fmt(radius*2)+" mm outer × Ø"+fmt(innerRadius*2)+" mm inner × "+fmt(height)+" mm long"};
       }
       const height=readNumber("cylinder-height",1,100000,false);
       if (shape.value === "hex-prism") {
@@ -198,8 +218,8 @@
         status.textContent="STL export created locally. Verify the mesh and units in CAD before use.";
       } catch(error){status.textContent=error.message;status.style.color="#a33";}
     }
-    function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;toggle();refresh();}
-    function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism",tri=shape.value==="tri-prism";byId("box-dimensions").hidden=!box;byId("cylinder-dimensions").hidden=box;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex||tri;}
+    function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;byId("inner-diameter").value=30;toggle();refresh();}
+    function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism",tri=shape.value==="tri-prism",tube=shape.value==="hollow-cylinder";byId("box-dimensions").hidden=!box;byId("cylinder-dimensions").hidden=box;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex||tri;byId("inner-diameter-dimensions").hidden=!tube;}
     shape.addEventListener("change",()=>{toggle();refresh();});
     inputs.forEach(input=>input.addEventListener("input",refresh));
     byId("export-stl").addEventListener("click",exportStl);byId("reset-model").addEventListener("click",reset);
