@@ -1,4 +1,4 @@
-const CACHE_NAME = "paid-toolbox-public-v2";
+const CACHE_NAME = "paid-toolbox-public-v3";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -12,7 +12,8 @@ const CORE_FILES = [
   "./offline.html",
   "./offline-guide.html",
   "./software-library.html",
-  "./modeller.html"
+  "./modeller.html",
+  "./plate-sketch.html"
 ];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
