@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b25">
+  <meta name="description" content="Create a dimensioned rectangular mounting plate sketch and export a local R12 DXF file.">
+  <title>Mounting Plate Sketch | PaiD Digital Toolbox</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./paid-toolbox-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .plate-studio{max-width:1050px;margin:0 auto;padding:38px 20px 65px}
+    .plate-head{margin-bottom:22px}.plate-head h1{font-size:clamp(27px,5vw,40px);margin:0;letter-spacing:-1px}
+    .plate-head p{max-width:700px;color:var(--muted);font-size:13px}
+    .plate-grid{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.25fr);gap:18px}
+    .plate-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+    .plate-panel h2{font-size:17px;margin:0 0 14px}
+    .plate-panel label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:13px 0 6px}
+    .plate-panel input,.plate-panel select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+    .plate-preview{min-height:330px;display:grid;place-items:center;background:linear-gradient(145deg,#f7faf6,#edf3ee);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    #plate-drawing{width:100%;height:auto;max-height:430px}
+    .plate-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .plate-actions button{border:0;border-radius:8px;padding:12px 16px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+    #export-dxf{background:var(--green);color:white}#reset-plate{background:#edf3ed;color:var(--ink)}
+    #plate-status{font-size:12px;min-height:22px;color:var(--muted);margin:13px 0 0}
+    .plate-note{font-size:11px;line-height:1.7;color:var(--muted);background:#f7f8f4;border-radius:9px;padding:13px;margin-top:18px}
+    @media(max-width:760px){.plate-grid{grid-template-columns:1fr}.plate-preview{min-height:260px}.plate-panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html"><span class="brand-mark">P</span><span>PaiD <b>Digital Toolbox</b></span></a>
+    <nav aria-label="Main navigation"><a href="./index.html#toolbox">Toolbox</a><a href="./modeller.html">3D modeller</a><a href="./offline-guide.html">Offline guide</a></nav>
+  </header>
+  <main class="plate-studio">
+    <div class="plate-head"><p class="eyebrow">LOCAL 2D ENGINEERING TOOL</p><h1>Mounting Plate Sketch</h1><p>Lay out a rectangular plate with a two-hole or four-hole pattern. Preview the dimensions and export a simple DXF drawing locally in your browser.</p></div>
+    <div class="plate-grid">
+      <section class="plate-panel" aria-labelledby="plate-controls"><h2 id="plate-controls">Plate dimensions</h2>
+        <label for="plate-length">Overall length (mm)</label><input id="plate-length" type="number" min="10" max="100000" step="any" value="200">
+        <label for="plate-width">Overall width (mm)</label><input id="plate-width" type="number" min="10" max="100000" step="any" value="100">
+        <label for="plate-thickness">Thickness (mm, reference only)</label><input id="plate-thickness" type="number" min="0.1" max="10000" step="any" value="10">
+        <label for="hole-diameter">Hole diameter (mm)</label><input id="hole-diameter" type="number" min="1" max="10000" step="any" value="12">
+        <label for="edge-offset">Hole centre offset from each applicable edge (mm)</label><input id="edge-offset" type="number" min="1" max="50000" step="any" value="20">
+        <label for="hole-pattern">Hole pattern</label><select id="hole-pattern"><option value="2">2 holes, centred on width</option><option value="4">4 corner holes</option></select>
+        <div class="plate-actions"><button id="export-dxf" type="button">Export DXF</button><button id="reset-plate" type="button">Reset</button></div>
+        <p id="plate-status" role="status" aria-live="polite">Ready. All dimensions are in millimetres.</p>
+      </section>
+      <section class="plate-panel" aria-labelledby="plate-preview-title"><h2 id="plate-preview-title">2D preview</h2><div class="plate-preview"><svg id="plate-drawing" viewBox="0 0 640 440" role="img" aria-label="Rectangular mounting plate outline and hole layout"></svg></div><p id="plate-caption" class="plate-note">200 × 100 mm plate · 2 holes · Ø12 mm</p></section>
+    </div>
+    <p class="plate-note"><strong>Drawing limits:</strong> This creates a flat 2D outline and hole-centre pattern. Thickness is recorded in the preview label only, not modelled as 3D geometry. The R12 DXF format is unitless, so confirm millimetre units when opening it in CAD. It does not calculate structural strength, welds, edge distances to a design code, or fabrication suitability. Check all dimensions before use.</p>
+  </main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ids = ["plate-length","plate-width","plate-thickness","hole-diameter","edge-offset","hole-pattern"];
+  const number = (id,min,max) => {
+    const raw=$(id).value, n=Number(raw);
+    if(raw.trim()==="" || !Number.isFinite(n) || n<min || n>max) throw new Error($(id).previousElementSibling.textContent+" must be between "+min+" and "+max+".");
+    return n;
+  };
+  function geometry(){
+    const length=number("plate-length",10,100000), width=number("plate-width",10,100000);
+    const thickness=number("plate-thickness",0.1,10000), diameter=number("hole-diameter",1,10000), offset=number("edge-offset",1,50000);
+    const count=number("hole-pattern",2,4), radius=diameter/2;
+    if(count!==2 && count!==4) throw new Error("Choose a 2-hole or 4-hole pattern.");
+    if(offset<=radius) throw new Error("Hole centre offset must be greater than the hole radius.");
+    if(offset>=length/2) throw new Error("Hole centre offset must be less than half the plate length.");
+    if(count===4 && offset>=width/2) throw new Error("For four holes, offset must be less than half the plate width.");
+    if(count===4 && (length-2*offset<=diameter || width-2*offset<=diameter)) throw new Error("Four-hole spacing must exceed the hole diameter.");
+    if(count===2 && width<=diameter) throw new Error("Plate width must exceed the hole diameter.");
+    const x=length/2-offset, ys=count===2?[0]:[width/2-offset,-(width/2-offset)];
+    const holes=ys.flatMap(y=>[[-x,y],[x,y]]);
+    return {length,width,thickness,diameter,offset,holes};
+  }
+  function render(){
+    try{
+      const g=geometry(), scale=Math.min(500/g.length,300/g.width), w=g.length*scale,h=g.width*scale,x=(640-w)/2,y=(400-h)/2+12;
+      const circles=g.holes.map(([hx,hy])=>'<circle cx="'+(320+hx*scale)+'" cy="'+(212-hy*scale)+'" r="'+(g.diameter*scale/2)+'" fill="none" stroke="#315b49" stroke-width="2.5"/>').join("");
+      $("plate-drawing").innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e7eee8" stroke="#315b49" stroke-width="3"/>'+circles+
+        '<text x="320" y="425" text-anchor="middle" font-size="13" fill="#315b49">'+g.length+' mm</text>'+
+        '<text x="22" y="212" font-size="13" fill="#315b49" transform="rotate(-90 22 212)">'+g.width+' mm</text>';
+      $("plate-caption").textContent=g.length+" × "+g.width+" mm plate · "+g.thickness+" mm reference thickness · "+g.holes.length+" holes · Ø"+g.diameter+" mm";
+      $("plate-status").textContent="Valid layout. DXF export is ready."; $("plate-status").style.color="";
+      return g;
+    }catch(e){$("plate-drawing").innerHTML="";$("plate-status").textContent=e.message;$("plate-status").style.color="#a33";return null;}
+  }
+  function dxfLine(x1,y1,x2,y2){return ["0","LINE","8","OUTLINE","10",x1,"20",y1,"30","0","11",x2,"21",y2,"31","0"].join("\n");}
+  function exportDxf(){
+    const g=render();if(!g)return;
+    const l=g.length/2,w=g.width/2;
+    const entities=[
+      dxfLine(-l,-w,l,-w),dxfLine(l,-w,l,w),dxfLine(l,w,-l,w),dxfLine(-l,w,-l,-w),
+      ...g.holes.map(([x,y])=>["0","CIRCLE","8","HOLES","10",x,"20",y,"30","0","40",g.diameter/2].join("\n"))
+    ];
+    const body=["0","SECTION","2","ENTITIES",...entities,"0","ENDSEC","0","EOF"].join("\n")+"\n";
+    const blob=new Blob([body],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="paid-mounting-plate-r12.dxf";a.hidden=true;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+    $("plate-status").textContent="R12 DXF created locally. Confirm drawing units and dimensions in CAD.";
+  }
+  function reset(){ $("plate-length").value=200;$("plate-width").value=100;$("plate-thickness").value=10;$("hole-diameter").value=12;$("edge-offset").value=20;$("hole-pattern").value="2";render(); }
+  ids.forEach(id=>$(id).addEventListener("input",render));$("hole-pattern").addEventListener("change",render);
+  $("export-dxf").addEventListener("click",exportDxf);$("reset-plate").addEventListener("click",reset);render();
+})();
+</script>
+</body>
+</html>
