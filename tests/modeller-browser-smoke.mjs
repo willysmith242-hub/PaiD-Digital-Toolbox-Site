@@ -19,7 +19,7 @@ try {
   const download = await downloadPromise;
   const stl = await fs.readFile(await download.path(), "utf8");
   const facets = (stl.match(/facet normal/g) || []).length;
-  if (facets !== 24) throw new Error("Rectangular tube should export 24 facets, got " + facets);
+  if (facets !== 32) throw new Error("Rectangular tube should export 32 facets, got " + facets);
   const coords = [...stl.matchAll(/vertex\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/g)].map(m => m.slice(1).map(Number));
   const bounds = [0,1,2].map(axis => [Math.min(...coords.map(p=>p[axis])),Math.max(...coords.map(p=>p[axis]))]);
   if (JSON.stringify(bounds) !== JSON.stringify([[-50,50],[-30,30],[0,200]])) throw new Error("Unexpected rectangular tube bounds: " + JSON.stringify(bounds));
