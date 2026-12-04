@@ -183,7 +183,9 @@
         }
         lines.push("endsolid paid_parametric_model");
         const blob=new Blob([lines.join("\n")],{type:"model/stl"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-        a.href=url;a.download="paid-parametric-model.stl";a.click();URL.revokeObjectURL(url);
+        a.href=url;a.download="paid-parametric-model.stl";a.hidden=true;document.body.appendChild(a);a.click();
+        // Keep the object URL alive briefly so slower mobile browsers can start the download.
+        setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
         status.textContent="STL export created locally. Verify the mesh and units in CAD before use.";
       } catch(error){status.textContent=error.message;status.style.color="#a33";}
     }
