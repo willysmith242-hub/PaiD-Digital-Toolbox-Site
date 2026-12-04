@@ -22,6 +22,18 @@ try {
   download = await fourHoleDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
   if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 4) throw new Error("Four-hole layout must export four circles.");
+  await page.locator("#hole-pattern").selectOption("6");
+  await page.locator("#hole-shape").selectOption("slot");
+  const sixSlotDownload = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-dxf").click();
+  download = await sixSlotDownload;
+  dxf = await fs.readFile(await download.path(), "utf8");
+  if ((dxf.match(/\\nARC\\n/g) || []).length !== 12) throw new Error("Six slots must export twelve semicircular arcs.");
+  if ((dxf.match(/\\nLINE\\n/g) || []).length !== 16) throw new Error("Six slots plus plate outline must export sixteen lines.");
+  await page.locator("#slot-length").fill("10");
+  if (!(await page.locator("#plate-status").innerText()).includes("Slot length must be at least its width")) {
+    throw new Error("Slot shorter than its width was not rejected.");
+  }
   await page.locator("#edge-offset").fill("5");
   await page.locator("#export-dxf").click();
   const status = await page.locator("#plate-status").innerText();
@@ -29,7 +41,7 @@ try {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   if (overflow) throw new Error("Mounting plate page overflows the 390px mobile viewport.");
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
-  console.log("PASS: mounting plate exports four outline lines and two/four hole circles, rejects insufficient edge offset, and fits a 390px mobile viewport.");
+  console.log("PASS: mounting plate exports 2/4-hole circles and six-slot DXF geometry, rejects invalid slot width and edge offset, and fits a 390px mobile viewport.");
 } finally {
   await browser.close();
 }
