@@ -21,6 +21,14 @@ This checklist distinguishes automated build checks from real user-facing tests.
 - [ ] PDF-to-DXF conversion succeeds offline after the required local assets have been cached.
 - [ ] Phone-sized and desktop layouts have both been checked on physical devices.
 
+
+## Parametric Model Studio checks
+- [ ] Select **Hollow cylinder / tube** and enter outer diameter, inner diameter and length.
+- [ ] Export the STL and confirm the mesh has 288 triangular facets at the default 36 segments for the 60 mm outer × 30 mm inner × 90 mm test dimensions.
+- [ ] Confirm the exported bounds are -30 to +30 mm in X/Y and 0 to 90 mm in Z.
+- [ ] Set the inner diameter equal to or greater than the outer diameter and confirm export is blocked with a validation message.
+- [ ] Open the STL in CAD and inspect the inner wall, outer wall and annular end faces before any engineering use.
+
 ## Manual browser test
 1. Open the deployed HTTPS site in a supported browser after the converter branch has been reviewed and deployed.
 2. Open the homepage and wait for all local assets to finish loading.
