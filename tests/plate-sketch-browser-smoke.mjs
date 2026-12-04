@@ -34,6 +34,7 @@ try {
   if (!(await page.locator("#plate-status").innerText()).includes("Slot length must be at least its width")) {
     throw new Error("Slot shorter than its width was not rejected.");
   }
+  await page.locator("#slot-length").fill("24");
   await page.locator("#edge-offset").fill("5");
   await page.locator("#export-dxf").click();
   const status = await page.locator("#plate-status").innerText();
