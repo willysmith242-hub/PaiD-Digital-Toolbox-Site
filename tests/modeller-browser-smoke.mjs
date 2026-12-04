@@ -23,12 +23,16 @@ try {
   const coords = [...stl.matchAll(/vertex\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/g)].map(m => m.slice(1).map(Number));
   const bounds = [0,1,2].map(axis => [Math.min(...coords.map(p=>p[axis])),Math.max(...coords.map(p=>p[axis]))]);
   if (JSON.stringify(bounds) !== JSON.stringify([[-50,50],[-30,30],[0,200]])) throw new Error("Unexpected rectangular tube bounds: " + JSON.stringify(bounds));
+  const hasVertex = (x,y,z) => coords.some(p => p[0]===x && p[1]===y && p[2]===z);
+  if (!hasVertex(-40,-20,0) || !hasVertex(40,20,200)) throw new Error("Inner opening dimensions were not represented in the exported mesh.");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  if (overflow) throw new Error("Modeller page overflows the 390px mobile viewport.");
   await page.locator("#inner-width").fill("120");
   await page.locator("#export-stl").click();
   const status = await page.locator("#studio-status").innerText();
   if (!status.includes("Both inner dimensions must be smaller")) throw new Error("Invalid inner dimension was not rejected: " + status);
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
-  console.log("PASS: rectangular hollow section exports 24 facets with correct bounds and rejects invalid inner dimensions.");
+  console.log("PASS: rectangular hollow section exports 32 facets with correct bounds and rejects invalid inner dimensions.");
 } finally {
   await browser.close();
 }
