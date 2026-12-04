@@ -10,7 +10,7 @@ This checklist distinguishes automated build checks from real user-facing tests.
 
 ## Automated browser checks
 - [x] Chromium smoke test converts generated vector-PDF rectangle and curve fixtures and checks the downloaded DXF entities.
-- [x] Phone-sized Chromium smoke test exports and checks block, cylinder, cone, sphere and regular hexagonal prism STL meshes, including facet counts and dimensional bounds; it also rejects an invalid dimension.
+- [x] Phone-sized Chromium smoke test exports and checks block, cylinder, cone, sphere, regular hexagonal prism and equilateral triangular prism STL meshes, including facet counts and dimensional bounds; it also rejects an invalid dimension.
 - [x] Chromium registers the service worker, reloads the modeller from its cache, disables network access, and reopens the modeller offline.
 
 ## Manual tests — NOT YET VERIFIED
