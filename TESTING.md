@@ -29,7 +29,7 @@ This checklist distinguishes automated build checks from real user-facing tests.
 - [ ] Set the inner diameter equal to or greater than the outer diameter and confirm export is blocked with a validation message.
 - [ ] Open the STL in CAD and inspect the inner wall, outer wall and annular end faces before any engineering use.
 - [ ] Select **Rectangular hollow section**, enter outer width/depth, inner width/depth and length; confirm invalid inner dimensions are rejected.
-- [ ] Export the default rectangular-section test and confirm 24 facets with bounds X = -50..+50 mm, Y = -30..+30 mm and Z = 0..200 mm.
+- [ ] Export the default rectangular-section test and confirm 32 facets with bounds X = -50..+50 mm, Y = -30..+30 mm and Z = 0..200 mm.
 - [ ] Open the rectangular-section STL in CAD and inspect wall and end-face normals before engineering use.
 
 ## Manual browser test
