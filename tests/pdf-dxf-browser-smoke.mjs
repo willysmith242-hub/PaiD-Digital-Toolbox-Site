@@ -188,6 +188,16 @@ try {
   if (!(await page.locator("#studio-status").innerText()).includes("must be between")) {
     throw new Error("Parametric modeller accepted an invalid dimension.");
   }
+  let invalidExportStarted = false;
+  const invalidExportListener = () => { invalidExportStarted = true; };
+  page.on("download", invalidExportListener);
+  await page.locator("#export-stl").click();
+  await page.waitForTimeout(250);
+  page.off("download", invalidExportListener);
+  if (invalidExportStarted) throw new Error("Parametric modeller exported an STL after dimension validation failed.");
+  if (!(await page.locator("#studio-status").innerText()).includes("must be between")) {
+    throw new Error("Invalid STL export did not report the dimension validation error.");
+  }
   // Verify that the service worker caches the modeller and can reopen it offline.
   await page.evaluate(async () => {
     if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable in this browser.");
