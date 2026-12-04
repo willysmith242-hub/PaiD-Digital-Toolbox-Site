@@ -153,6 +153,22 @@ try {
       Math.abs(hexBounds[2][0]) > 0.001 || Math.abs(hexBounds[2][1] - 90) > 0.001) {
     throw new Error("Hexagonal prism STL bounds do not match requested 60 mm across vertices × 90 mm: " + JSON.stringify(hexBounds));
   }
+  await page.locator("#shape").selectOption("tri-prism");
+  await page.locator("#diameter").fill("60");
+  await page.locator("#cylinder-height").fill("90");
+  const triDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const triDownload = await triDownloadPromise;
+  const triStl = await (await import("node:fs/promises")).readFile(await triDownload.path(), "utf8");
+  const triFacets = (triStl.match(/\\bfacet normal\\b/g) || []).length;
+  if (triFacets !== 8) throw new Error("Triangular prism STL should contain 8 triangular facets; found " + triFacets);
+  const triVertices = [...triStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const triBounds = [0,1,2].map(axis => [Math.min(...triVertices.map(v => v[axis])),Math.max(...triVertices.map(v => v[axis]))]);
+  if (Math.abs(triBounds[0][0] + 30) > 0.001 || Math.abs(triBounds[0][1] - 30) > 0.001 ||
+      Math.abs(triBounds[1][0] + 17.32) > 0.01 || Math.abs(triBounds[1][1] - 34.64) > 0.01 ||
+      Math.abs(triBounds[2][0]) > 0.001 || Math.abs(triBounds[2][1] - 90) > 0.001) {
+    throw new Error("Triangular prism STL bounds do not match requested 60 mm side × 90 mm length: " + JSON.stringify(triBounds));
+  }
   await page.locator("#shape").selectOption("box");
   await page.locator("#length").fill("120");
   await page.locator("#width").fill("80");
