@@ -28,8 +28,8 @@ try {
   await page.locator("#export-dxf").click();
   download = await sixSlotDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
-  if ((dxf.match(/\\nARC\\n/g) || []).length !== 12) throw new Error("Six slots must export twelve semicircular arcs.");
-  if ((dxf.match(/\\nLINE\\n/g) || []).length !== 16) throw new Error("Six slots plus plate outline must export sixteen lines.");
+  if ((dxf.match(/\nARC\n/g) || []).length !== 12) throw new Error("Six slots must export twelve semicircular arcs.");
+  if ((dxf.match(/\nLINE\n/g) || []).length !== 16) throw new Error("Six slots plus plate outline must export sixteen lines.");
   await page.locator("#slot-length").fill("10");
   if (!(await page.locator("#plate-status").innerText()).includes("Slot length must be at least its width")) {
     throw new Error("Slot shorter than its width was not rejected.");
