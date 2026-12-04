@@ -11,6 +11,7 @@ This repository contains the public website version of PaiD Digital Toolbox. The
 - Offline guide and software library
 - Third-party resources linked to their official websites
 - PDF-to-DXF beta interface and a build step that bundles the converter locally
+- Dimension-driven 3D starter modeller and 2D mounting-plate DXF sketch
 
 ## PDF-to-DXF status
 The feature is being integrated on the separate `feature/pdf-dxf-engine` branch. The build workflow installs the open-source `pdf-to-dxf` package and bundles the engine and its PDF worker as local website assets. This is intended to avoid uploading selected drawings to a conversion service.
@@ -29,3 +30,7 @@ PaiD does not promise third-party tools are free forever. Review the terms and p
 The development branch includes a local, browser-based starter modeller at `modeller.html`. It can create rectangular block, solid cylinder, hollow cylinder/tube, rectangular hollow section, cone, sphere, regular hexagonal prism and equilateral triangular prism meshes from millimetre dimensions, preview the geometry, validate dimension inputs, and export an ASCII STL file. The tool does not upload model data and does not require an API key or paid service.
 
 The automated Chromium workflow now exercises the modeller on a phone-sized viewport, exports and validates STL meshes for eight primitives, checks their dimensions and triangle counts, rejects invalid dimensions, and reopens the modeller from the service-worker cache while offline. This verifies the browser interaction and STL file structure; it does **not** certify the mesh for manufacturing or replace CAD inspection. Photo-to-3D conversion, complex parts, assemblies, feature-history editing, and native DWG/DXF export remain future work.
+
+## Mounting Plate Sketch
+
+The development branch includes `plate-sketch.html`, a local 2D layout tool for rectangular mounting plates with two-hole or four-hole patterns. It validates hole edge offsets and spacing, previews the layout, and exports a simple ASCII AutoCAD R12 DXF containing four outline lines and the hole circles. Plate thickness is reference information only and is not modelled in 3D. R12 DXF does not reliably carry drawing units, so confirm millimetres when opening the file in CAD. The browser test checks entity counts, invalid edge-offset rejection and a phone-sized viewport. This is a drawing aid, not an engineering design or fabrication certification.
