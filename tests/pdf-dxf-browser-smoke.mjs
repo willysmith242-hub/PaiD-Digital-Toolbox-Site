@@ -161,9 +161,9 @@ try {
   await page.locator("#export-stl").click();
   const tubeDownload = await tubeDownloadPromise;
   const tubeStl = await (await import("node:fs/promises")).readFile(await tubeDownload.path(), "utf8");
-  const tubeFacets = (tubeStl.match(/\\bfacet normal\\b/g) || []).length;
+  const tubeFacets = (tubeStl.match(/\bfacet normal\b/g) || []).length;
   if (tubeFacets !== 288) throw new Error("Hollow cylinder STL should contain 288 triangular facets for 36 segments; found " + tubeFacets);
-  const tubeVertices = [...tubeStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const tubeVertices = [...tubeStl.matchAll(/\bvertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
   const tubeBounds = [0,1,2].map(axis => [Math.min(...tubeVertices.map(v => v[axis])),Math.max(...tubeVertices.map(v => v[axis]))]);
   if (Math.abs(tubeBounds[0][0] + 30) > 0.001 || Math.abs(tubeBounds[0][1] - 30) > 0.001 ||
       Math.abs(tubeBounds[1][0] + 30) > 0.001 || Math.abs(tubeBounds[1][1] - 30) > 0.001 ||
