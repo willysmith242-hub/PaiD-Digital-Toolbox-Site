@@ -7,6 +7,8 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("http://127.0.0.1:4173/plate-sketch.html", { waitUntil: "networkidle" });
+  const serviceWorker = await fs.readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+  if (!serviceWorker.includes('"./plate-sketch.html"')) throw new Error("Mounting plate tool is missing from the offline core cache.");
   const downloadPromise = page.waitForEvent("download", { timeout: 10000 });
   await page.locator("#export-dxf").click();
   let download = await downloadPromise;
