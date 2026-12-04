@@ -1,0 +1,33 @@
+import { chromium } from "playwright";
+import fs from "node:fs/promises";
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("http://127.0.0.1:4173/plate-sketch.html", { waitUntil: "networkidle" });
+  const downloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-dxf").click();
+  let download = await downloadPromise;
+  let dxf = await fs.readFile(await download.path(), "utf8");
+  if ((dxf.match(/\nLINE\n/g) || []).length !== 4) throw new Error("Default plate must export four outline lines.");
+  if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 2) throw new Error("Default two-hole layout must export two circles.");
+  if (!dxf.includes("paid") && !dxf.includes("OUTLINE")) throw new Error("DXF outline layer is missing.");
+  await page.locator("#hole-pattern").selectOption("4");
+  const fourHoleDownload = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-dxf").click();
+  download = await fourHoleDownload;
+  dxf = await fs.readFile(await download.path(), "utf8");
+  if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 4) throw new Error("Four-hole layout must export four circles.");
+  await page.locator("#edge-offset").fill("5");
+  await page.locator("#export-dxf").click();
+  const status = await page.locator("#plate-status").innerText();
+  if (!status.includes("greater than the hole radius")) throw new Error("Unsafe hole edge offset was not rejected.");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  if (overflow) throw new Error("Mounting plate page overflows the 390px mobile viewport.");
+  if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
+  console.log("PASS: mounting plate exports four outline lines and two/four hole circles, rejects insufficient edge offset, and fits a 390px mobile viewport.");
+} finally {
+  await browser.close();
+}
