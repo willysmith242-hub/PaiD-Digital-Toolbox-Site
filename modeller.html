@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b25">
-  <meta name="description" content="Create dimension-driven 3D block, cylinder, cone and sphere models locally and export STL meshes.">
+  <meta name="description" content="Create dimension-driven 3D block, cylinder, cone, sphere and prism models locally and export STL meshes.">
   <title>Parametric Model Studio | PaiD Digital Toolbox</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./paid-toolbox-icon.svg" type="image/svg+xml">
@@ -49,7 +49,7 @@
       <section class="studio-panel" aria-labelledby="model-controls-title">
         <h2 id="model-controls-title">Model dimensions</h2>
         <label for="shape">Basic shape</label>
-        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="hex-prism">Hexagonal prism</option></select>
+        <select id="shape"><option value="box">Rectangular block</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="hex-prism">Hexagonal prism</option><option value="tri-prism">Triangular prism</option></select>
         <div id="box-dimensions">
           <div class="dimension-grid">
             <div><label for="length">Length (mm)</label><input id="length" type="number" min="1" max="100000" step="any" value="120"></div>
@@ -59,8 +59,8 @@
         </div>
         <div id="cylinder-dimensions" hidden>
           <div class="dimension-grid">
-            <div><label for="diameter">Diameter (mm)</label><input id="diameter" type="number" min="1" max="100000" step="any" value="80"></div>
-            <div><label for="cylinder-height">Height (mm)</label><input id="cylinder-height" type="number" min="1" max="100000" step="any" value="100"></div>
+            <div><label for="diameter">Diameter / side (mm)</label><input id="diameter" type="number" min="1" max="100000" step="any" value="80"></div>
+            <div><label for="cylinder-height">Height / length (mm)</label><input id="cylinder-height" type="number" min="1" max="100000" step="any" value="100"></div>
             <div><label for="segments">Segments</label><input id="segments" type="number" min="12" max="96" step="1" value="36"></div>
           </div>
         </div>
@@ -135,6 +135,15 @@
         }
         return {vertices,faces,label:"Regular hexagonal prism · "+fmt(radius*2)+" mm across vertices × "+fmt(height)+" mm high"};
       }
+      if (shape.value === "tri-prism") {
+        const side=radius*2, triangleHeight=side*Math.sqrt(3)/2, yBase=-triangleHeight/3, yTop=2*triangleHeight/3;
+        const vertices=[
+          [-side/2,yBase,0],[side/2,yBase,0],[0,yTop,0],
+          [-side/2,yBase,height],[side/2,yBase,height],[0,yTop,height]
+        ];
+        const faces=[[2,1,0],[3,4,5],[0,1,4],[0,4,3],[1,2,5],[1,5,4],[2,0,3],[2,3,5]];
+        return {vertices,faces,label:"Equilateral triangular prism · "+fmt(side)+" mm side × "+fmt(height)+" mm length"};
+      }
       if (shape.value === "cone") {
         const vertices=[];
         for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments;vertices.push([radius*Math.cos(a),radius*Math.sin(a),0]);}
@@ -190,7 +199,7 @@
       } catch(error){status.textContent=error.message;status.style.color="#a33";}
     }
     function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;toggle();refresh();}
-    function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism";byId("box-dimensions").hidden=!box;byId("cylinder-dimensions").hidden=box;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex;}
+    function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism",tri=shape.value==="tri-prism";byId("box-dimensions").hidden=!box;byId("cylinder-dimensions").hidden=box;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex||tri;}
     shape.addEventListener("change",()=>{toggle();refresh();});
     inputs.forEach(input=>input.addEventListener("input",refresh));
     byId("export-stl").addEventListener("click",exportStl);byId("reset-model").addEventListener("click",reset);
