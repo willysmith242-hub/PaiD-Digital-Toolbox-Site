@@ -153,6 +153,27 @@ try {
       Math.abs(hexBounds[2][0]) > 0.001 || Math.abs(hexBounds[2][1] - 90) > 0.001) {
     throw new Error("Hexagonal prism STL bounds do not match requested 60 mm across vertices × 90 mm: " + JSON.stringify(hexBounds));
   }
+  await page.locator("#shape").selectOption("hollow-cylinder");
+  await page.locator("#diameter").fill("60");
+  await page.locator("#inner-diameter").fill("30");
+  await page.locator("#cylinder-height").fill("90");
+  const tubeDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const tubeDownload = await tubeDownloadPromise;
+  const tubeStl = await (await import("node:fs/promises")).readFile(await tubeDownload.path(), "utf8");
+  const tubeFacets = (tubeStl.match(/\\bfacet normal\\b/g) || []).length;
+  if (tubeFacets !== 288) throw new Error("Hollow cylinder STL should contain 288 triangular facets for 36 segments; found " + tubeFacets);
+  const tubeVertices = [...tubeStl.matchAll(/\\bvertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g)].map(match => match.slice(1).map(Number));
+  const tubeBounds = [0,1,2].map(axis => [Math.min(...tubeVertices.map(v => v[axis])),Math.max(...tubeVertices.map(v => v[axis]))]);
+  if (Math.abs(tubeBounds[0][0] + 30) > 0.001 || Math.abs(tubeBounds[0][1] - 30) > 0.001 ||
+      Math.abs(tubeBounds[1][0] + 30) > 0.001 || Math.abs(tubeBounds[1][1] - 30) > 0.001 ||
+      Math.abs(tubeBounds[2][0]) > 0.001 || Math.abs(tubeBounds[2][1] - 90) > 0.001) {
+    throw new Error("Hollow cylinder STL bounds do not match requested Ø60 outer × Ø30 inner × 90 mm: " + JSON.stringify(tubeBounds));
+  }
+  await page.locator("#inner-diameter").fill("60");
+  if (!(await page.locator("#studio-status").innerText()).includes("Inner diameter must be smaller")) {
+    throw new Error("Hollow cylinder accepted an inner diameter equal to its outer diameter.");
+  }
   await page.locator("#shape").selectOption("tri-prism");
   await page.locator("#diameter").fill("60");
   await page.locator("#cylinder-height").fill("90");
