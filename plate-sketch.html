@@ -44,7 +44,7 @@
         <label for="hole-shape">Opening shape</label><select id="hole-shape"><option value="round">Round holes</option><option value="slot">Horizontal slots</option></select>
         <label for="slot-length">Overall slot length (mm)</label><input id="slot-length" type="number" min="1" max="10000" step="any" value="24">
         <label for="edge-offset">Hole centre offset from each applicable edge (mm)</label><input id="edge-offset" type="number" min="1" max="50000" step="any" value="20">
-        <label for="hole-pattern">Hole pattern</label><select id="hole-pattern"><option value="2">2 holes, centred on width</option><option value="4">4 corner holes</option><option value="6">6 holes, 3 × 2 pattern</option></select>
+        <label for="hole-pattern">Hole pattern</label><select id="hole-pattern"><option value="2">2 holes, centred on width</option><option value="4">4 corner holes</option><option value="6">6 holes, 3 × 2 pattern</option><option value="8">8 holes, 4 × 2 pattern</option></select>
         <div class="plate-actions"><button id="export-dxf" type="button">Export DXF</button><button id="reset-plate" type="button">Reset</button></div>
         <p id="plate-status" role="status" aria-live="polite">Ready. All dimensions are in millimetres.</p>
       </section>
@@ -64,8 +64,8 @@
   function geometry(){
     const length=number("plate-length",10,100000), width=number("plate-width",10,100000);
     const thickness=number("plate-thickness",0.1,10000), diameter=number("hole-diameter",1,10000), offset=number("edge-offset",1,50000);
-    const count=number("hole-pattern",2,6), shape=$("hole-shape").value, slotLength=shape==="slot"?number("slot-length",1,10000):diameter, radius=diameter/2;
-    if(![2,4,6].includes(count)) throw new Error("Choose a 2-hole, 4-hole or 6-hole pattern.");
+    const count=number("hole-pattern",2,8), shape=$("hole-shape").value, slotLength=shape==="slot"?number("slot-length",1,10000):diameter, radius=diameter/2;
+    if(![2,4,6,8].includes(count)) throw new Error("Choose a 2-hole, 4-hole, 6-hole or 8-hole pattern.");
     if(!["round","slot"].includes(shape)) throw new Error("Choose round holes or horizontal slots.");
     if(shape==="slot" && slotLength<diameter) throw new Error("Slot length must be at least its width.");
     if(offset<=radius) throw new Error("Hole centre offset must be greater than the hole radius.");
@@ -74,8 +74,8 @@
     const endX=length/2-offset, endY=width/2-offset, openingLength=shape==="slot"?slotLength:diameter;
     if(count===2 && width<=openingLength) throw new Error("Plate width must exceed the opening length.");
     if(count===4 && (length-2*offset<=openingLength || width-2*offset<=diameter)) throw new Error("Four-hole spacing must exceed the opening size.");
-    if(count===6 && (length-2*offset<=2*openingLength || width-2*offset<=diameter)) throw new Error("Six-hole pattern needs enough room for three columns and two rows.");
-    const xs=count===6?[-endX,0,endX]:[-endX,endX], ys=count===2?[0]:[endY,-endY];
+    if(count===6 && (length-2*offset<=2*openingLength || width-2*offset<=diameter)) throw new Error("Six-hole pattern needs enough room for three columns and two rows.");\n    if(count===8 && ((length-2*offset)/3<=openingLength || width-2*offset<=diameter)) throw new Error("Eight-hole pattern needs enough room for four columns and two rows.");
+    const xs=count===6?[-endX,0,endX]:count===8?[-endX,-endX/3,endX/3,endX]:[-endX,endX], ys=count===2?[0]:[endY,-endY];
     const holes=ys.flatMap(y=>xs.map(x=>[x,y]));
     return {length,width,thickness,diameter,offset,slotLength,shape,holes};
   }
