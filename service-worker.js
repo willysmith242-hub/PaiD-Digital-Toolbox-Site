@@ -15,6 +15,8 @@ const CORE_FILES = [
   "./modeller.html",
   "./plate-sketch.html",
   "./steel-plate-calculator.html",
+  "./pipe-volume-calculator.html",
+  "./src/pipe-volume-calculator.mjs",
   "./src/steel-plate-calculator.mjs"
 ];
 self.addEventListener("install", event => {
