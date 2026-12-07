@@ -48,3 +48,11 @@ Use only sample drawings that you are allowed to share. Do not use confidential 
 
 ## Reporting results
 For each test, record one of: **PASS**, **FAIL**, or **NOT TESTED**. A successful GitHub build is not proof that the converter works in a browser, that its geometry is accurate, or that it works offline.
+
+
+## Steel plate mass calculator
+- Automated unit tests: `node --test tests/steel-plate-calculator.test.mjs`.
+- The tests cover metric and inch conversion, carbon steel and aluminium densities, zero/negative/non-finite inputs, unsupported units and numeric overflow.
+- Browser check: open `steel-plate-calculator.html`, change dimensions, units and material, and confirm mass, area and volume update. Repeat with the custom density option.
+- Offline check: load the calculator once online, then disable network and reopen it. This is NOT VERIFIED until physically tested in a supported browser.
+- The result is a theoretical rectangular-plate mass estimate, not a structural or fabrication approval.
