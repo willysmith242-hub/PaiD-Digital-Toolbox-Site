@@ -20,8 +20,8 @@ jobs:
         with:
           node-version: 22
       - name: Run calculator unit tests
-        run: node --test tests/steel-plate-calculator.test.mjs
+        run: node --test tests/steel-plate-calculator.test.mjs tests/pipe-volume-calculator.test.mjs
       - name: Check module syntax
-        run: node --check src/steel-plate-calculator.mjs
+        run: node --check src/steel-plate-calculator.mjs && node --check src/pipe-volume-calculator.mjs
       - name: Check patch whitespace
         run: git diff --check
