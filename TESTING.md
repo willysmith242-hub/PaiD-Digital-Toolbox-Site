@@ -56,3 +56,10 @@ For each test, record one of: **PASS**, **FAIL**, or **NOT TESTED**. A successfu
 - Browser check: open `steel-plate-calculator.html`, change dimensions, units and material, and confirm mass, area and volume update. Repeat with the custom density option.
 - Offline check: load the calculator once online, then disable network and reopen it. This is NOT VERIFIED until physically tested in a supported browser.
 - The result is a theoretical rectangular-plate mass estimate, not a structural or fabrication approval.
+
+
+## Pipe volume calculator
+- Automated tests: `node --test tests/pipe-volume-calculator.test.mjs`.
+- Covers internal capacity, wall-metal volume, equivalent metric units, invalid wall thickness, invalid inputs and numeric overflow.
+- Browser check: open `pipe-volume-calculator.html`, change outside diameter, wall thickness, length and units; verify the displayed internal capacity and wall volume.
+- Geometry estimate only. No pressure-rating, flow, structural or code-compliance conclusion is provided.
