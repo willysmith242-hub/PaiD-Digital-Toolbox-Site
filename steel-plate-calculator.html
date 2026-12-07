@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b25">
+  <title>Steel Plate Weight Calculator | PaiD Digital Toolbox</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .plate-tool{max-width:760px;margin:3rem auto;padding:clamp(1rem,4vw,2rem);background:#fff;border:1px solid #dce5e1;border-radius:18px}
+    .plate-tool h1{margin:.25rem 0 1rem}.plate-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .plate-form label{display:grid;gap:.4rem;font-weight:600}.plate-form input,.plate-form select{width:100%;min-height:44px;padding:.65rem;border:1px solid #b9c9c2;border-radius:8px;font:inherit}
+    .plate-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1.25rem}
+    .plate-result{padding:1rem;background:#f1f6f3;border-radius:10px}.plate-result span{display:block;color:#52665d;font-size:.8rem}.plate-result output{font-size:1.3rem;font-weight:700}
+    .plate-warning{margin-top:1.25rem;padding:1rem;background:#fff8e8;border-left:4px solid #c58b25}
+    .plate-actions{display:flex;gap:.75rem;align-items:center;margin-top:1rem;flex-wrap:wrap}
+    .plate-actions button{min-height:44px;padding:.7rem 1.2rem;border:0;border-radius:8px;background:#174f3c;color:#fff;font:inherit;font-weight:700}
+    @media(max-width:560px){.plate-form,.plate-results{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">P</span><span>PaiD <b>Digital Toolbox</b></span></a><nav aria-label="Main navigation"><a href="./index.html#toolbox">Toolbox</a><a href="./index.html#calculators">Calculators</a></nav></header>
+  <main class="plate-tool">
+    <p class="eyebrow">ENGINEERING ESTIMATE</p>
+    <h1>Steel plate weight calculator</h1>
+    <p>Estimate the mass of a rectangular plate from its dimensions and material density. Runs locally in your browser.</p>
+    <form id="plate-form" class="plate-form">
+      <label for="plate-width">Width <input id="plate-width" type="number" min="0.000001" step="any" value="1000" required></label>
+      <label for="plate-length">Length <input id="plate-length" type="number" min="0.000001" step="any" value="1000" required></label>
+      <label for="plate-thickness">Thickness <input id="plate-thickness" type="number" min="0.000001" step="any" value="10" required></label>
+      <label for="plate-unit">Dimension unit
+        <select id="plate-unit"><option value="mm" selected>Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="m">Metres (m)</option><option value="in">Inches (in)</option></select>
+      </label>
+      <label for="plate-material">Material
+        <select id="plate-material"><option value="7850">Carbon steel (7,850 kg/m³)</option><option value="8000">Stainless steel (8,000 kg/m³)</option><option value="2700">Aluminium (2,700 kg/m³)</option><option value="custom">Custom density</option></select>
+      </label>
+      <label for="plate-density">Custom density (kg/m³) <input id="plate-density" type="number" min="0.000001" step="any" value="7850" disabled></label>
+      <div class="plate-actions"><button type="submit">Calculate weight</button><a href="./index.html#calculators">Back to calculators</a></div>
+    </form>
+    <p id="plate-status" role="status" aria-live="polite">Ready. The default example is a 1,000 × 1,000 × 10 mm carbon-steel plate.</p>
+    <section class="plate-results" aria-label="Calculation results">
+      <div class="plate-result"><span>Estimated mass</span><output id="plate-mass">78.50 kg</output></div>
+      <div class="plate-result"><span>Metric tonnes</span><output id="plate-tonnes">0.078500 t</output></div>
+      <div class="plate-result"><span>Surface area</span><output id="plate-area">1.000000 m²</output></div>
+      <div class="plate-result"><span>Material volume</span><output id="plate-volume">0.010000 m³</output></div>
+    </section>
+    <p class="plate-warning"><strong>Important:</strong> This is a theoretical mass estimate for a solid rectangular plate. It excludes coatings, cut-outs, holes, tolerances and fabrication losses. It does not check structural strength, load capacity, welds or code compliance. Verify material density and dimensions before procurement or fabrication.</p>
+  </main>
+  <script type="module">
+    import { calculatePlateMass } from "./src/steel-plate-calculator.mjs";
+    const form = document.querySelector("#plate-form");
+    const material = document.querySelector("#plate-material");
+    const density = document.querySelector("#plate-density");
+    const status = document.querySelector("#plate-status");
+    const fmt = (value, digits) => new Intl.NumberFormat(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+    function calculate() {
+      try {
+        const densityValue = material.value === "custom" ? Number(density.value) : Number(material.value);
+        const result = calculatePlateMass({
+          width: Number(document.querySelector("#plate-width").value),
+          length: Number(document.querySelector("#plate-length").value),
+          thickness: Number(document.querySelector("#plate-thickness").value),
+          unit: document.querySelector("#plate-unit").value,
+          densityKgM3: densityValue
+        });
+        document.querySelector("#plate-mass").textContent = fmt(result.massKg, 2) + " kg";
+        document.querySelector("#plate-tonnes").textContent = fmt(result.massTonnes, 6) + " t";
+        document.querySelector("#plate-area").textContent = fmt(result.areaM2, 6) + " m²";
+        document.querySelector("#plate-volume").textContent = fmt(result.volumeM3, 6) + " m³";
+        status.textContent = "Calculation complete. Confirm the actual material grade and dimensions.";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+    material.addEventListener("change", () => {
+      const custom = material.value === "custom";
+      density.disabled = !custom;
+      calculate();
+    });
+    form.addEventListener("input", calculate);
+    form.addEventListener("submit", event => { event.preventDefault(); calculate(); });
+    calculate();
+  </script>
+</body>
+</html>
