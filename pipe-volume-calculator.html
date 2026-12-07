@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25">
+<title>Pipe Volume Calculator | PaiD Digital Toolbox</title><link rel="stylesheet" href="./styles.css">
+<style>
+.pipe-tool{max-width:760px;margin:3rem auto;padding:clamp(1rem,4vw,2rem);background:#fff;border:1px solid #dce5e1;border-radius:18px}
+.pipe-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.pipe-form label{display:grid;gap:.4rem;font-weight:600}
+.pipe-form input,.pipe-form select{width:100%;min-height:44px;padding:.65rem;border:1px solid #b9c9c2;border-radius:8px;font:inherit}
+.pipe-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1.25rem}.pipe-result{padding:1rem;background:#f1f6f3;border-radius:10px}
+.pipe-result span{display:block;color:#52665d;font-size:.8rem}.pipe-result output{font-size:1.25rem;font-weight:700}
+@media(max-width:560px){.pipe-form,.pipe-results{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark">P</span><span>PaiD <b>Digital Toolbox</b></span></a><nav aria-label="Main navigation"><a href="./index.html#toolbox">Toolbox</a><a href="./index.html#calculators">Calculators</a></nav></header>
+<main class="pipe-tool"><p class="eyebrow">PIPING ENGINEERING ESTIMATE</p><h1>Pipe volume calculator</h1>
+<p>Calculate internal pipe capacity and the volume of pipe wall material from outside diameter, wall thickness and length.</p>
+<form id="pipe-form" class="pipe-form">
+<label for="pipe-od">Outside diameter<input id="pipe-od" type="number" min="0.000001" step="any" value="100" required></label>
+<label for="pipe-wall">Wall thickness<input id="pipe-wall" type="number" min="0.000001" step="any" value="5" required></label>
+<label for="pipe-length">Pipe length<input id="pipe-length" type="number" min="0.000001" step="any" value="1000" required></label>
+<label for="pipe-unit">Dimension unit<select id="pipe-unit"><option value="mm">Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="m">Metres (m)</option><option value="in">Inches (in)</option></select></label>
+<div><button type="submit">Calculate volume</button></div>
+</form>
+<p id="pipe-status" role="status" aria-live="polite">Ready. Default example: 100 mm outside diameter, 5 mm wall, 1,000 mm length.</p>
+<section class="pipe-results" aria-label="Pipe volume results">
+<div class="pipe-result"><span>Internal volume</span><output id="pipe-litres">6.3617 L</output></div>
+<div class="pipe-result"><span>Internal volume</span><output id="pipe-m3">0.0063617 m³</output></div>
+<div class="pipe-result"><span>Metal wall volume</span><output id="pipe-metal">0.0014923 m³</output></div>
+<div class="pipe-result"><span>Internal diameter</span><output id="pipe-id">90.00 mm</output></div>
+</section>
+<p><strong>Note:</strong> This is a geometric estimate for a straight, uniform pipe. It excludes fittings, bends, corrosion allowance, manufacturing tolerances, fluid expansion and code design checks. It is not a pressure-rating or structural calculation.</p>
+<script type="module">
+import { calculatePipeVolume } from "./src/pipe-volume-calculator.mjs";
+const form=document.querySelector("#pipe-form"),status=document.querySelector("#pipe-status");
+const fmt=(n,d)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+function calculate(){try{
+const unit=document.querySelector("#pipe-unit").value;
+const r=calculatePipeVolume({outsideDiameter:Number(document.querySelector("#pipe-od").value),wallThickness:Number(document.querySelector("#pipe-wall").value),length:Number(document.querySelector("#pipe-length").value),unit});
+document.querySelector("#pipe-litres").textContent=fmt(r.internalVolumeLitres,4)+" L";
+document.querySelector("#pipe-m3").textContent=fmt(r.internalVolumeM3,7)+" m³";
+document.querySelector("#pipe-metal").textContent=fmt(r.metalVolumeM3,7)+" m³";
+document.querySelector("#pipe-id").textContent=fmt(r.internalDiameterM/(unit==="mm"?.001:unit==="cm"?.01:unit==="in"?.0254:1),2)+" "+unit;
+status.textContent="Calculation complete. Confirm actual pipe dimensions before use.";
+}catch(e){status.textContent=e.message;}}
+form.addEventListener("input",calculate);form.addEventListener("submit",e=>{e.preventDefault();calculate();});calculate();
+</script></main></body></html>
