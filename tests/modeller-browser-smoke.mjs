@@ -138,7 +138,6 @@ try {
     const values = new Map();
     for (let i = 0; i + 1 < pairs.length; i += 2) values.set(pairs[i], pairs[i + 1]);
     const vertex = index => ["X","Y","Z"].map(axis => {
-      const code = String(10 + index) + (axis === "X" ? "" : axis === "Y" ? "0" : "0");
       const groupCode = index === 0 ? ({X:"10",Y:"20",Z:"30"})[axis]
         : index === 1 ? ({X:"11",Y:"21",Z:"31"})[axis]
         : index === 2 ? ({X:"12",Y:"22",Z:"32"})[axis]
