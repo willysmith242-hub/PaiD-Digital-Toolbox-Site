@@ -219,7 +219,8 @@
         const shade=160+(index%4)*15;
         return '<polygon points="'+pts+'" fill="rgb('+shade+','+(shade+18)+','+shade+')" stroke="#315b49" stroke-width="1.5" stroke-linejoin="round"/>';
       }).join("");
-      const photoLayer = referenceImageUrl ? '<image href="'+referenceImageUrl+'" x="0" y="0" width="600" height="420" preserveAspectRatio="xMidYMid meet" opacity="'+referenceOpacity+'"/>' : '';\n      preview.innerHTML=photoLayer+'<rect x="0" y="0" width="600" height="420" fill="transparent"/>'+polys;
+      const photoLayer = referenceImageUrl ? '<image href="'+referenceImageUrl+'" x="0" y="0" width="600" height="420" preserveAspectRatio="xMidYMid meet" opacity="'+referenceOpacity+'"/>' : '';
+      preview.innerHTML=photoLayer+'<rect x="0" y="0" width="600" height="420" fill="transparent"/>'+polys;
       byId("preview-caption").textContent=mesh.label;
     }
     function refresh() {
