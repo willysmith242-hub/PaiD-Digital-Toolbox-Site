@@ -97,6 +97,25 @@ try {
       const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
       if (!(area2 > 0)) throw new Error(shape + " produced a zero-area STL facet.");
     }
+    // Each exported primitive must be a closed, consistently wound 2-manifold.
+    const edgeUse = new Map();
+    const pointKey = point => point.join(",");
+    for (const block of blocks) {
+      const points = block.split(String.fromCharCode(10))
+        .map(line => line.trim())
+        .filter(line => line.startsWith("vertex "))
+        .map(line => line.split(" ").filter(Boolean).slice(1).map(Number));
+      for (let i=0;i<3;i++) {
+        const from=pointKey(points[i]), to=pointKey(points[(i+1)%3]);
+        const key=[from,to].sort().join("|");
+        const edge=edgeUse.get(key)||{count:0,direction:0};
+        edge.count++;
+        edge.direction += from < to ? 1 : -1;
+        edgeUse.set(key,edge);
+      }
+    }
+    const badEdges=[...edgeUse.values()].filter(edge=>edge.count!==2 || edge.direction!==0);
+    if (badEdges.length) throw new Error(shape + " STL is not a consistently wound closed manifold: " + badEdges.length + " bad edges.");
   }
 
   // The local photo-reference feature must not upload the selected file.
