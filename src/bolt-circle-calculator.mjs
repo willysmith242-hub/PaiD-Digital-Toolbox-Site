@@ -3,6 +3,7 @@ export function calculateBoltCircle({ pitchCircleDiameter, holeCount, startAngle
   if (!Number.isSafeInteger(holeCount) || holeCount < 2 || holeCount > 360) throw new RangeError("Hole count must be a whole number from 2 to 360.");
   if (typeof startAngleDegrees !== "number" || !Number.isFinite(startAngleDegrees)) throw new TypeError("Start angle must be a finite number.");
   const radius = pitchCircleDiameter / 2;
+  if (!Number.isFinite(radius) || radius <= 0) throw new RangeError("Pitch circle diameter is too small or too large for supported numeric geometry.");
   const stepDegrees = 360 / holeCount;
   const holes = Array.from({ length: holeCount }, (_, index) => {
     const angleDegrees = startAngleDegrees + index * stepDegrees;
@@ -12,6 +13,6 @@ export function calculateBoltCircle({ pitchCircleDiameter, holeCount, startAngle
     return Object.freeze({ index: index + 1, angleDegrees, x, y });
   });
   const adjacentChord = pitchCircleDiameter * Math.sin(Math.PI / holeCount);
-  if (!Number.isFinite(adjacentChord)) throw new RangeError("Inputs produce a result outside the supported numeric range.");
+  if (!Number.isFinite(adjacentChord) || adjacentChord <= 0) throw new RangeError("Inputs produce an adjacent-hole spacing outside the supported numeric range.");
   return Object.freeze({ radius, stepDegrees, adjacentChord, holes: Object.freeze(holes) });
 }
