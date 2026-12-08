@@ -54,9 +54,9 @@ test("rejects positive dimensions that underflow to zero after unit conversion",
 test("rejects non-zero dimensions whose calculated volume underflows to zero", () => {
   assert.throws(
     () => calculatePlateMass({
-      width: 1e-100,
-      length: 1e-100,
-      thickness: 1e-100,
+      width: 1e-110,
+      length: 1e-110,
+      thickness: 1e-110,
       unit: "m"
     }),
     /supported numeric range/
