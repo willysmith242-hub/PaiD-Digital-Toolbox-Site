@@ -5,7 +5,11 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
   const errors = [];
+  const nonGetRequests = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) nonGetRequests.push(request.method() + " " + request.url());
+  });
   await page.goto("http://127.0.0.1:4173/modeller.html", { waitUntil: "networkidle" });
   const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l5sAAAAASUVORK5CYII=", "base64");
   await page.locator("#reference-photo").setInputFiles({ name: "reference.png", mimeType: "image/png", buffer: tinyPng });
@@ -94,6 +98,19 @@ try {
       if (!(area2 > 0)) throw new Error(shape + " produced a zero-area STL facet.");
     }
   }
+
+  // The local photo-reference feature must not upload the selected file.
+  const oversizedImage = Buffer.alloc(8 * 1024 * 1024 + 1, 1);
+  await page.locator("#reference-photo").setInputFiles({
+    name: "oversized.png", mimeType: "image/png", buffer: oversizedImage,
+  });
+  if (!(await page.locator("#studio-status").innerText()).includes("8 MB or smaller")) {
+    throw new Error("Photo overlay did not enforce its 8 MB local-file limit.");
+  }
+  if (await page.locator("#reference-photo").inputValue()) {
+    throw new Error("Oversized reference image was not cleared from the file input.");
+  }
+  if (nonGetRequests.length) throw new Error("Photo/model page issued a non-GET network request: " + nonGetRequests.join("; "));
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
   console.log("PASS: rectangular tube topology and invalid-dimension checks; all eight model types export finite, non-degenerate STL facets.");
 } finally {
