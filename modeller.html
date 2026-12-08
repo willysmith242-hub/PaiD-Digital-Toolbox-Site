@@ -77,6 +77,15 @@
         <h2 id="preview-title">3D preview</h2>
         <div class="preview-stage"><svg id="model-preview" viewBox="0 0 600 420" role="img" aria-label="Preview of the generated three-dimensional model"></svg></div>
         <p class="preview-caption" id="preview-caption">Rectangular block · 120 × 80 × 50 mm</p>
+        <div class="studio-note" style="margin-top:14px">
+          <strong>Photo reference overlay (local only)</strong>
+          <label for="reference-photo">Choose a reference image</label>
+          <input id="reference-photo" type="file" accept="image/*">
+          <label for="reference-opacity">Photo opacity</label>
+          <input id="reference-opacity" type="range" min="0.05" max="0.8" step="0.05" value="0.25">
+          <button class="reset-button" id="clear-reference-photo" type="button">Clear reference image</button>
+          <p>Image stays in this browser session. Use it as a visual tracing aid only; the photo does not automatically determine dimensions or create CAD geometry.</p>
+        </div>
       </section>
     </div>
     <p class="studio-note">Photo-to-3D conversion, complex mechanical parts, holes, threads, assemblies and native DWG/DXF export are not included in this first version. The next stage can add more primitives and dimensioned sketch tools without sending your drawings or photos to a server.</p>
@@ -208,7 +217,7 @@
         const shade=160+(index%4)*15;
         return '<polygon points="'+pts+'" fill="rgb('+shade+','+(shade+18)+','+shade+')" stroke="#315b49" stroke-width="1.5" stroke-linejoin="round"/>';
       }).join("");
-      preview.innerHTML='<rect x="0" y="0" width="600" height="420" fill="transparent"/>'+polys;
+      const photoLayer = referenceImageUrl ? '<image href="'+referenceImageUrl+'" x="0" y="0" width="600" height="420" preserveAspectRatio="xMidYMid meet" opacity="'+referenceOpacity+'"/>' : '';\n      preview.innerHTML=photoLayer+'<rect x="0" y="0" width="600" height="420" fill="transparent"/>'+polys;
       byId("preview-caption").textContent=mesh.label;
     }
     function refresh() {
@@ -236,6 +245,27 @@
     }
     function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;byId("inner-diameter").value=30;byId("inner-width").value=40;byId("inner-height").value=30;toggle();refresh();}
     function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism",tri=shape.value==="tri-prism",tube=shape.value==="hollow-cylinder",rectTube=shape.value==="rectangular-tube";byId("box-dimensions").hidden=!(box||rectTube);byId("cylinder-dimensions").hidden=box||rectTube;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex||tri;byId("inner-diameter-dimensions").hidden=!tube;byId("inner-rectangle-dimensions").hidden=!rectTube;if(rectTube){byId("length").previousElementSibling.textContent="Outer width (mm)";byId("width").previousElementSibling.textContent="Outer depth (mm)";byId("height").previousElementSibling.textContent="Length (mm)";}else{byId("length").previousElementSibling.textContent="Length (mm)";byId("width").previousElementSibling.textContent="Width (mm)";byId("height").previousElementSibling.textContent="Height (mm)";}}
+    byId("reference-photo").addEventListener("change",event=>{
+      const file=event.target.files && event.target.files[0];
+      if(!file) return;
+      if(!file.type.startsWith("image/")){status.textContent="Choose a supported image file.";return;}
+      if(file.size>8*1024*1024){status.textContent="Reference image must be 8 MB or smaller.";event.target.value="";return;}
+      if(referenceImageUrl) URL.revokeObjectURL(referenceImageUrl);
+      referenceImageUrl=URL.createObjectURL(file);
+      status.textContent="Reference image loaded locally. It is not uploaded or converted into geometry.";
+      refresh();
+    });
+    byId("reference-opacity").addEventListener("input",event=>{
+      referenceOpacity=Number(event.target.value);
+      refresh();
+    });
+    byId("clear-reference-photo").addEventListener("click",()=>{
+      if(referenceImageUrl) URL.revokeObjectURL(referenceImageUrl);
+      referenceImageUrl=null;byId("reference-photo").value="";
+      status.textContent="Reference image cleared from this page.";
+      refresh();
+    });
+    window.addEventListener("pagehide",()=>{if(referenceImageUrl) URL.revokeObjectURL(referenceImageUrl);});
     shape.addEventListener("change",()=>{toggle();refresh();});
     inputs.forEach(input=>input.addEventListener("input",refresh));
     byId("export-stl").addEventListener("click",exportStl);byId("reset-model").addEventListener("click",reset);
