@@ -104,3 +104,12 @@ The modeller browser smoke test is now part of the development-branch GitHub Act
 The first attempt used an unsupported Ubuntu 26.04 runner and failed during Playwright dependency installation. The workflow was pinned to Ubuntu 24.04. The corrected run #48141032136 passed on commit `89ab4903851f422d959c91edcf9e61540a69a822`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48141032136
 
 This is automated browser/export coverage, not physical-device verification or a guarantee that exported meshes satisfy fabrication, structural, or regulatory requirements.
+
+
+## Service-worker offline behavior tests (2026-12-08)
+
+Added deterministic Node tests for the service worker's fetch strategy. The tests verify that page navigations prefer the network and refresh the cache, offline navigation falls back to a cached page and then the offline guide, and static assets use cache-first behavior while caching successful network responses.
+
+The service-worker test and calculator workflow passed in GitHub Actions run #48150183534 on commit `0696db87deaf9d4cce0859acd784eb84e7451c0e`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48150183534
+
+This verifies the fetch-handler behavior under mocked service-worker APIs. It does not replace testing in Chrome/Android with the device actually offline, nor does it prove every cached third-party or browser-specific asset will work offline.
