@@ -33,4 +33,5 @@ test("rejects non-positive, missing and non-finite inputs", () => {
 test("rejects unsupported units and numeric overflow", () => {
   assert.throws(() => calculatePipeVolume({ outsideDiameter: 100, wallThickness: 5, length: 1000, unit: "yards" }), /Unit must be/);
   assert.throws(() => calculatePipeVolume({ outsideDiameter: 1e308, wallThickness: 1, length: 1e308 }), /supported numeric range/);
+  assert.throws(() => calculatePipeVolume({ outsideDiameter: 1e153, wallThickness: 1, length: 100, unit: "m" }), /supported numeric range/);
 });
