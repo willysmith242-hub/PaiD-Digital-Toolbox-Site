@@ -261,7 +261,7 @@
           });
         }
         lines.push("0","ENDSEC","0","EOF");
-        const blob=new Blob([lines.join("\\n")+"\\n"],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+        const blob=new Blob([lines.join("\n")+"\n"],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
         a.href=url;a.download="paid-parametric-mesh.dxf";a.hidden=true;document.body.appendChild(a);a.click();
         setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
         status.textContent="DXF 3DFACE mesh exported locally. This is triangulated surface geometry, not editable feature history.";
