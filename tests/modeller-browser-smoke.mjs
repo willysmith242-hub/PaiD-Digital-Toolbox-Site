@@ -62,8 +62,33 @@ try {
   await page.locator("#export-stl").click();
   const status = await page.locator("#studio-status").innerText();
   if (!status.includes("Both inner dimensions must be smaller")) throw new Error("Invalid inner dimension was not rejected: " + status);
+
+  // Exercise every supported primitive through the actual browser STL export.
+  await page.locator("#inner-width").fill("40");
+  for (const shape of ["box","cylinder","cone","sphere","hex-prism","tri-prism","hollow-cylinder","rectangular-tube"]) {
+    await page.locator("#shape").selectOption(shape);
+    await page.waitForFunction(() => (document.querySelector("#preview-caption")?.textContent || "").length > 0);
+    const nextDownload = page.waitForEvent("download", { timeout: 10000 });
+    await page.locator("#export-stl").click();
+    const file = await nextDownload;
+    const source = await fs.readFile(await file.path(), "utf8");
+    const blocks = source.split(/(?=facet normal)/).filter(block => block.startsWith("facet normal"));
+    if (!blocks.length) throw new Error(shape + " produced no STL facets.");
+    for (const block of blocks) {
+      const points = block.split(String.fromCharCode(10))
+        .map(line => line.trim())
+        .filter(line => line.startsWith("vertex "))
+        .map(line => line.split(" ").filter(Boolean).slice(1).map(Number));
+      if (points.length !== 3 || points.some(point => point.length !== 3 || point.some(value => !Number.isFinite(value)))) {
+        throw new Error(shape + " produced malformed or non-finite STL vertices.");
+      }
+      const u=points[1].map((value,i)=>value-points[0][i]), w=points[2].map((value,i)=>value-points[0][i]);
+      const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
+      if (!(area2 > 0)) throw new Error(shape + " produced a zero-area STL facet.");
+    }
+  }
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
-  console.log("PASS: rectangular hollow section exports 32 facets with correct bounds and rejects invalid inner dimensions.");
+  console.log("PASS: rectangular tube topology and invalid-dimension checks; all eight model types export finite, non-degenerate STL facets.");
 } finally {
   await browser.close();
 }
