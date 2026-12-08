@@ -93,6 +93,8 @@
   <script>
   (() => {
     const byId = id => document.getElementById(id);
+    let referenceImageUrl = null;
+    let referenceOpacity = 0.25;
     const shape = byId("shape"), preview = byId("model-preview"), status = byId("studio-status");
     const inputs = ["length","width","height","diameter","cylinder-height","segments","inner-diameter","inner-width","inner-height"].map(byId);
     const fmt = n => Number(n.toFixed(2)).toString();
