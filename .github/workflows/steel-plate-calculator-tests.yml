@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Run calculator unit tests
-        run: node --test tests/steel-plate-calculator.test.mjs tests/pipe-volume-calculator.test.mjs tests/bolt-circle-calculator.test.mjs
+        run: node --test tests/steel-plate-calculator.test.mjs tests/pipe-volume-calculator.test.mjs tests/bolt-circle-calculator.test.mjs tests/bolt-circle-calculator-edge-cases.test.mjs
       - name: Check module syntax
         run: node --check src/steel-plate-calculator.mjs && node --check src/pipe-volume-calculator.mjs && node --check src/bolt-circle-calculator.mjs
       - name: Check patch whitespace
