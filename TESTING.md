@@ -78,3 +78,11 @@ The calculator workflow completed successfully on commit `7fbd62a44b0e35d010b531
 - Calculator tests: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48125601480
 
 This workflow result is evidence for the calculator checks it actually ran. It does not close the manual CAD interoperability, physical-device, or offline verification items above. Do not use calculator or CAD output for fabrication or safety-critical work without independent engineering checks.
+
+
+## Latest branch verification (2026-12-08, current development head)
+
+The browser smoke and calculator workflow passed on the current development commit `e689c33f521cd084598a0647c11d23a7805afa18`:
+- Modeller browser smoke and calculator tests, run #48131679513: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48131679513
+
+The browser smoke includes phone-sized layout checks, service-worker cache/reopen with network disabled, converter fixture checks, and STL mesh geometry/topology checks as implemented by that workflow. Manual CAD application inspection and physical-device checks remain NOT VERIFIED. Do not treat CI as fabrication approval.
