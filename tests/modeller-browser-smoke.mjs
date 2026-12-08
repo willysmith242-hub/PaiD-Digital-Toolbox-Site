@@ -32,8 +32,10 @@ try {
   if (facetBlocks.length !== 32) throw new Error("Expected 32 STL facets for the rectangular tube, parsed " + facetBlocks.length);
   const triangles = [];
   for (const block of facetBlocks) {
-    const vertices = [...block.matchAll(/^\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s*$/gm)]
-      .map(match => match.slice(1).map(Number));
+    const vertices = block.split(String.fromCharCode(10))
+      .map(line => line.trim())
+      .filter(line => line.startsWith("vertex "))
+      .map(line => line.split(" ").filter(Boolean).slice(1).map(Number));
     if (vertices.length !== 3) throw new Error("STL facet does not contain exactly three vertices.");
     const u=vertices[1].map((value,i)=>value-vertices[0][i]), w=vertices[2].map((value,i)=>value-vertices[0][i]);
     const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
