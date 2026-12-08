@@ -38,3 +38,27 @@ test("rejects unsupported units and numeric overflow", () => {
   assert.throws(() => calculatePlateMass({ width: 1, length: 1, thickness: 1, unit: "yards" }), /Unit must be/);
   assert.throws(() => calculatePlateMass({ width: 1e308, length: 1e308, thickness: 1e308 }), /supported numeric range/);
 });
+
+test("rejects positive dimensions that underflow to zero after unit conversion", () => {
+  assert.throws(
+    () => calculatePlateMass({
+      width: Number.MIN_VALUE,
+      length: Number.MIN_VALUE,
+      thickness: Number.MIN_VALUE,
+      unit: "mm"
+    }),
+    /supported numeric range/
+  );
+});
+
+test("rejects non-zero dimensions whose calculated volume underflows to zero", () => {
+  assert.throws(
+    () => calculatePlateMass({
+      width: 1e-100,
+      length: 1e-100,
+      thickness: 1e-100,
+      unit: "m"
+    }),
+    /supported numeric range/
+  );
+});
