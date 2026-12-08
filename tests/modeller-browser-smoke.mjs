@@ -7,6 +7,13 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("http://127.0.0.1:4173/modeller.html", { waitUntil: "networkidle" });
+  const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l5sAAAAASUVORK5CYII=", "base64");
+  await page.locator("#reference-photo").setInputFiles({ name: "reference.png", mimeType: "image/png", buffer: tinyPng });
+  await page.waitForFunction(() => document.querySelector("#model-preview image")?.getAttribute("href")?.startsWith("blob:"));
+  await page.locator("#reference-opacity").fill("0.4");
+  if (await page.locator("#model-preview image").getAttribute("opacity") !== "0.4") throw new Error("Reference image opacity control did not update the SVG overlay.");
+  await page.locator("#clear-reference-photo").click();
+  if (await page.locator("#model-preview image").count()) throw new Error("Clear reference image did not remove the local overlay.");
   await page.locator("#shape").selectOption("rectangular-tube");
   await page.locator("#length").fill("100");
   await page.locator("#width").fill("60");
