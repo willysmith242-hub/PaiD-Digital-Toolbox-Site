@@ -22,3 +22,26 @@ test("accepts a small but representable engineering dimension", () => {
   assert.ok(result.adjacentChord > 0);
   assert.equal(result.holes.length, 4);
 });
+
+test("supports the maximum 360-hole layout with finite coordinates", () => {
+  const result = calculateBoltCircle({ pitchCircleDiameter: 1000, holeCount: 360 });
+  assert.equal(result.holes.length, 360);
+  assert.ok(result.holes.every(hole => Number.isFinite(hole.x) && Number.isFinite(hole.y)));
+  assert.ok(Math.abs(result.stepDegrees - 1) < 1e-12);
+});
+
+test("rejects angles that overflow during degree-to-radian conversion", () => {
+  assert.throws(
+    () => calculateBoltCircle({ pitchCircleDiameter: 100, holeCount: 4, startAngleDegrees: Number.MAX_VALUE }),
+    /outside the supported numeric range/
+  );
+});
+
+test("rejects non-finite start angles", () => {
+  for (const startAngleDegrees of [NaN, Infinity, -Infinity]) {
+    assert.throws(
+      () => calculateBoltCircle({ pitchCircleDiameter: 100, holeCount: 8, startAngleDegrees }),
+      /start angle must be a finite number/i
+    );
+  }
+});
