@@ -86,3 +86,12 @@ The browser smoke and calculator workflow passed on the current development comm
 - Modeller browser smoke and calculator tests, run #48131679513: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48131679513
 
 The browser smoke includes phone-sized layout checks, service-worker cache/reopen with network disabled, converter fixture checks, and STL mesh geometry/topology checks as implemented by that workflow. Manual CAD application inspection and physical-device checks remain NOT VERIFIED. Do not treat CI as fabrication approval.
+
+
+## Rectangular hollow-section STL topology smoke test (2026-12-08)
+
+The browser smoke test now splits the exported STL into individual facet blocks, requires exactly 32 facets, requires exactly three vertices per facet, rejects zero-area triangles, and checks that every undirected edge appears exactly twice with opposite directions. This prevents an empty facet parse from silently passing the manifold check.
+
+The corrected smoke test passed in GitHub Actions run #48134380940 on commit `142b009365ffb78c31ea0798a7829e723c0de504`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48134380940
+
+Manual CAD inspection and physical-device validation remain NOT VERIFIED. The automated mesh check is not fabrication certification.
