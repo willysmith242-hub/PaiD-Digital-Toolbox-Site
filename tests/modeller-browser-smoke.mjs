@@ -25,6 +25,34 @@ try {
   if (JSON.stringify(bounds) !== JSON.stringify([[-50,50],[-30,30],[0,200]])) throw new Error("Unexpected rectangular tube bounds: " + JSON.stringify(bounds));
   const hasVertex = (x,y,z) => coords.some(p => p[0]===x && p[1]===y && p[2]===z);
   if (!hasVertex(-40,-20,0) || !hasVertex(40,20,200)) throw new Error("Inner opening dimensions were not represented in the exported mesh.");
+
+  // A closed, consistently wound triangular surface has every undirected
+  // edge exactly twice, once in each direction, and no zero-area facets.
+  const triangles = [];
+  for (const match of stl.matchAll(/facet normal[^\\n]*\\n\\s*outer loop\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)/g)) {
+    const v = match.slice(1).reduce((all, value, index) => {
+      (all[Math.floor(index / 3)] ||= []).push(Number(value));
+      return all;
+    }, []);
+    const u=v[1].map((value,i)=>value-v[0][i]), w=v[2].map((value,i)=>value-v[0][i]);
+    const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
+    if (!(area2 > 0)) throw new Error("STL contains a zero-area facet.");
+    triangles.push(v);
+  }
+  const edgeUse = new Map();
+  const pointKey = point => point.join(",");
+  for (const triangle of triangles) {
+    for (let i=0;i<3;i++) {
+      const from=pointKey(triangle[i]), to=pointKey(triangle[(i+1)%3]);
+      const key=[from,to].sort().join("|");
+      const edge=edgeUse.get(key)||{count:0,direction:0};
+      edge.count++;
+      edge.direction += from < to ? 1 : -1;
+      edgeUse.set(key,edge);
+    }
+  }
+  const badEdges=[...edgeUse.values()].filter(edge=>edge.count!==2 || edge.direction!==0);
+  if (badEdges.length) throw new Error("Rectangular tube STL is not a consistently wound closed manifold: "+badEdges.length+" bad edges.");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   if (overflow) throw new Error("Modeller page overflows the 390px mobile viewport.");
   await page.locator("#inner-width").fill("120");
