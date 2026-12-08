@@ -95,3 +95,29 @@ test("static assets use cache-first and cache successful network responses", asy
   assert.equal(response.body, "network:https://toolbox.test/new.css");
   assert.deepEqual(workerForMiss.writes, ["https://toolbox.test/new.css"]);
 });
+
+
+test("non-GET and cross-origin requests are left to the browser", async () => {
+  let responseHandled = false;
+  const listeners = new Map();
+  // The harness dispatch helper intentionally asserts respondWith, so inspect
+  // the registered fetch listener directly for requests the worker must ignore.
+  const source = workerSource;
+  const self = {
+    location: { origin: "https://toolbox.test" },
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    clients: { async claim() {} },
+    async skipWaiting() {},
+  };
+  const cache = { async addAll() {}, async match() { return null; }, async put() {} };
+  const caches = { async open() { return cache; }, async keys() { return []; }, async delete() { return true; }, async match() { return null; } };
+  runInNewContext(source, { self, caches, fetch: async () => { throw new Error("unexpected fetch"); }, URL, Promise });
+  for (const request of [
+    { method: "POST", mode: "cors", url: "https://toolbox.test/api" },
+    { method: "GET", mode: "cors", url: "https://third-party.test/library.js" },
+  ]) {
+    const event = { request, respondWith() { responseHandled = true; } };
+    listeners.get("fetch")(event);
+    assert.equal(responseHandled, false);
+  }
+});
