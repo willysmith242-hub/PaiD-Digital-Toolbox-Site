@@ -133,6 +133,29 @@ try {
       if (!new RegExp("^" + code + "\\n", "m").test(entity)) throw new Error("DXF 3DFACE is missing group code " + code);
     }
   }
+  for (const entity of dxfEntities) {
+    const pairs = entity.trim().split(/\\r?\\n/);
+    const values = new Map();
+    for (let i = 0; i + 1 < pairs.length; i += 2) values.set(pairs[i], pairs[i + 1]);
+    const vertex = index => ["X","Y","Z"].map(axis => {
+      const code = String(10 + index) + (axis === "X" ? "" : axis === "Y" ? "0" : "0");
+      const groupCode = index === 0 ? ({X:"10",Y:"20",Z:"30"})[axis]
+        : index === 1 ? ({X:"11",Y:"21",Z:"31"})[axis]
+        : index === 2 ? ({X:"12",Y:"22",Z:"32"})[axis]
+        : ({X:"13",Y:"23",Z:"33"})[axis];
+      const value = Number(values.get(groupCode));
+      if (!Number.isFinite(value)) throw new Error("DXF 3DFACE has a non-finite vertex coordinate at group " + groupCode);
+      return value;
+    });
+    const triangle = [vertex(0), vertex(1), vertex(2)];
+    const fourth = vertex(3);
+    if (fourth.some((value, axis) => value !== triangle[2][axis])) {
+      throw new Error("Triangular DXF 3DFACE must repeat its third vertex as the fourth vertex.");
+    }
+    const u=triangle[1].map((value,i)=>value-triangle[0][i]), w=triangle[2].map((value,i)=>value-triangle[0][i]);
+    const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
+    if (!(area2 > 0)) throw new Error("DXF 3DFACE contains a degenerate triangle.");
+  }
 
   // The local photo-reference feature must not upload the selected file.
   const oversizedImage = Buffer.alloc(8 * 1024 * 1024 + 1, 1);
