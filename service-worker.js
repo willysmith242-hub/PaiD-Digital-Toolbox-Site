@@ -1,4 +1,4 @@
-const CACHE_NAME = "paid-toolbox-public-v5";
+const CACHE_NAME = "paid-toolbox-public-v6";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -38,12 +38,26 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") {
+    // Prefer the current page when online; fall back to the last cached copy,
+    // then the offline guide. This prevents old HTML from masking deployments.
+    event.respondWith(fetch(request).then(async response => {
+      if (response && response.ok && response.type === "basic") {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    }).catch(async () => {
+      return (await caches.match(request)) || (await caches.match("./offline.html"));
+    }));
+    return;
+  }
   event.respondWith(caches.match(request).then(cached => {
     if (cached) return cached;
     return fetch(request).then(response => {
       if (response && response.ok && response.type === "basic") {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
       }
       return response;
     }).catch(() => caches.match("./offline.html"));
