@@ -25,7 +25,8 @@ export function calculatePlateMass({ width, length, thickness, unit = "mm", dens
   const areaM2 = widthM * lengthM;
   const volumeM3 = areaM2 * thicknessM;
   const massKg = volumeM3 * densityKgM3;
-  if (![areaM2, volumeM3, massKg].every(Number.isFinite)) {
+  if (![widthM, lengthM, thicknessM, areaM2, volumeM3, massKg].every(Number.isFinite) ||
+      [widthM, lengthM, thicknessM, areaM2, volumeM3, massKg].some(value => value <= 0)) {
     throw new RangeError("Dimensions produce a result outside the supported numeric range.");
   }
   return Object.freeze({
