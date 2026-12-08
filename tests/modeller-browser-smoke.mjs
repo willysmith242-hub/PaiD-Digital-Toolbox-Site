@@ -118,6 +118,22 @@ try {
     if (badEdges.length) throw new Error(shape + " STL is not a consistently wound closed manifold: " + badEdges.length + " bad edges.");
   }
 
+  // DXF export must contain valid ASCII 3DFACE entities for the selected mesh.
+  const dxfDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-dxf").click();
+  const dxfDownload = await dxfDownloadPromise;
+  const dxf = await fs.readFile(await dxfDownload.path(), "utf8");
+  if (!dxf.startsWith("0\\nSECTION\\n2\\nENTITIES\\n") || !dxf.trimEnd().endsWith("0\\nEOF")) {
+    throw new Error("DXF export is missing the required SECTION/ENTITIES/EOF structure.");
+  }
+  const dxfEntities = dxf.split(/(?=^0\\n3DFACE\\n)/m).filter(block => block.startsWith("0\\n3DFACE\\n"));
+  if (dxfEntities.length !== 32) throw new Error("Rectangular tube DXF should contain 32 3DFACE entities, got " + dxfEntities.length);
+  for (const entity of dxfEntities) {
+    for (const code of ["10","20","30","11","21","31","12","22","32","13","23","33"]) {
+      if (!new RegExp("^" + code + "\\\\n", "m").test(entity)) throw new Error("DXF 3DFACE is missing group code " + code);
+    }
+  }
+
   // The local photo-reference feature must not upload the selected file.
   const oversizedImage = Buffer.alloc(8 * 1024 * 1024 + 1, 1);
   await page.locator("#reference-photo").setInputFiles({
