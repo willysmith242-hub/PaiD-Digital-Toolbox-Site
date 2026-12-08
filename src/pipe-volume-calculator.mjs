@@ -18,14 +18,16 @@ export function calculatePipeVolume({ outsideDiameter, wallThickness, length, un
   const innerArea = Math.PI * inner * inner / 4;
   const internalVolumeM3 = innerArea * lengthM;
   const metalVolumeM3 = (outerArea - innerArea) * lengthM;
-  if (![internalVolumeM3, metalVolumeM3].every(Number.isFinite)) {
+  const internalVolumeLitres = internalVolumeM3 * 1000;
+  const metalVolumeLitres = metalVolumeM3 * 1000;
+  if (![inner, internalVolumeM3, internalVolumeLitres, metalVolumeM3, metalVolumeLitres].every(Number.isFinite)) {
     throw new RangeError("Dimensions produce a result outside the supported numeric range.");
   }
   return Object.freeze({
     internalDiameterM: inner,
     internalVolumeM3,
-    internalVolumeLitres: internalVolumeM3 * 1000,
+    internalVolumeLitres,
     metalVolumeM3,
-    metalVolumeLitres: metalVolumeM3 * 1000
+    metalVolumeLitres
   });
 }
