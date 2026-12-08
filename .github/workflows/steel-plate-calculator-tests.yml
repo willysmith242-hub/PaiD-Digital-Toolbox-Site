@@ -34,6 +34,8 @@ jobs:
           exit 1
       - name: Run parametric modeller browser smoke tests
         run: node tests/modeller-browser-smoke.mjs
+      - name: Test offline service-worker behavior
+        run: node --test tests/service-worker.test.mjs
       - name: Check module syntax
         run: node --check src/steel-plate-calculator.mjs && node --check src/pipe-volume-calculator.mjs && node --check src/bolt-circle-calculator.mjs
       - name: Check patch whitespace
