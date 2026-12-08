@@ -71,3 +71,10 @@ For each test, record one of: **PASS**, **FAIL**, or **NOT TESTED**. A successfu
 - Compare a four-hole 100 mm PCD result with an independent CAD sketch in a real browser.
 - Offline operation is NOT VERIFIED until tested in a supported browser with network disabled.
 - Geometry only; no flange design, edge-distance, bolt-selection, load, stress or code-compliance checks.
+
+## Latest automated evidence (2026-12-08)
+
+The calculator workflow completed successfully on commit `7fbd62a44b0e35d010b5314eac0f5b34333146e6`:
+- Calculator tests: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48125601480
+
+This workflow result is evidence for the calculator checks it actually ran. It does not close the manual CAD interoperability, physical-device, or offline verification items above. Do not use calculator or CAD output for fabrication or safety-critical work without independent engineering checks.
