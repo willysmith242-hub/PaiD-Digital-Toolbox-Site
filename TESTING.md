@@ -63,3 +63,11 @@ For each test, record one of: **PASS**, **FAIL**, or **NOT TESTED**. A successfu
 - Covers internal capacity, wall-metal volume, equivalent metric units, invalid wall thickness, invalid inputs and numeric overflow.
 - Browser check: open `pipe-volume-calculator.html`, change outside diameter, wall thickness, length and units; verify the displayed internal capacity and wall volume.
 - Geometry estimate only. No pressure-rating, flow, structural or code-compliance conclusion is provided.
+
+
+## Bolt circle calculator
+- Automated unit tests: `node --test tests/bolt-circle-calculator.test.mjs`.
+- Covers equal angular spacing, coordinate positions, angular offset, chord length, invalid values and immutable output.
+- Compare a four-hole 100 mm PCD result with an independent CAD sketch in a real browser.
+- Offline operation is NOT VERIFIED until tested in a supported browser with network disabled.
+- Geometry only; no flange design, edge-distance, bolt-selection, load, stress or code-compliance checks.
