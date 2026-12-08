@@ -26,18 +26,19 @@ try {
   const hasVertex = (x,y,z) => coords.some(p => p[0]===x && p[1]===y && p[2]===z);
   if (!hasVertex(-40,-20,0) || !hasVertex(40,20,200)) throw new Error("Inner opening dimensions were not represented in the exported mesh.");
 
-  // A closed, consistently wound triangular surface has every undirected
-  // edge exactly twice, once in each direction, and no zero-area facets.
+  // Parse each facet independently. Avoid fragile multi-line regexes that
+  // can silently match zero facets and make an empty topology check pass.
+  const facetBlocks = stl.split(/(?=facet normal)/).filter(block => block.startsWith("facet normal"));
+  if (facetBlocks.length !== 32) throw new Error("Expected 32 STL facets for the rectangular tube, parsed " + facetBlocks.length);
   const triangles = [];
-  for (const match of stl.matchAll(/facet normal[^\\n]*\\n\\s*outer loop\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\n\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)/g)) {
-    const v = match.slice(1).reduce((all, value, index) => {
-      (all[Math.floor(index / 3)] ||= []).push(Number(value));
-      return all;
-    }, []);
-    const u=v[1].map((value,i)=>value-v[0][i]), w=v[2].map((value,i)=>value-v[0][i]);
+  for (const block of facetBlocks) {
+    const vertices = [...block.matchAll(/^\\s*vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s*$/gm)]
+      .map(match => match.slice(1).map(Number));
+    if (vertices.length !== 3) throw new Error("STL facet does not contain exactly three vertices.");
+    const u=vertices[1].map((value,i)=>value-vertices[0][i]), w=vertices[2].map((value,i)=>value-vertices[0][i]);
     const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
     if (!(area2 > 0)) throw new Error("STL contains a zero-area facet.");
-    triangles.push(v);
+    triangles.push(vertices);
   }
   const edgeUse = new Map();
   const pointKey = point => point.join(",");
