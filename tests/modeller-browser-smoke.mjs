@@ -130,7 +130,7 @@ try {
   if (dxfEntities.length !== 32) throw new Error("Rectangular tube DXF should contain 32 3DFACE entities, got " + dxfEntities.length);
   for (const entity of dxfEntities) {
     for (const code of ["10","20","30","11","21","31","12","22","32","13","23","33"]) {
-      if (!new RegExp("^" + code + "\\\n", "m").test(entity)) throw new Error("DXF 3DFACE is missing group code " + code);
+      if (!new RegExp("^" + code + "\\n", "m").test(entity)) throw new Error("DXF 3DFACE is missing group code " + code);
     }
   }
 
