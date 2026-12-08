@@ -95,3 +95,12 @@ The browser smoke test now splits the exported STL into individual facet blocks,
 The corrected smoke test passed in GitHub Actions run #48134380940 on commit `142b009365ffb78c31ea0798a7829e723c0de504`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48134380940
 
 Manual CAD inspection and physical-device validation remain NOT VERIFIED. The automated mesh check is not fabrication certification.
+
+
+## Browser smoke-test CI (2026-12-08)
+
+The modeller browser smoke test is now part of the development-branch GitHub Actions workflow. It launches Chromium on Ubuntu 24.04, serves the static modeller, checks the 390px mobile viewport, validates the rectangular-tube STL topology, rejects invalid inner dimensions, and exports each of the eight supported model types while checking facet vertex finiteness and non-zero area.
+
+The first attempt used an unsupported Ubuntu 26.04 runner and failed during Playwright dependency installation. The workflow was pinned to Ubuntu 24.04. The corrected run #48141032136 passed on commit `89ab4903851f422d959c91edcf9e61540a69a822`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48141032136
+
+This is automated browser/export coverage, not physical-device verification or a guarantee that exported meshes satisfy fabrication, structural, or regulatory requirements.
