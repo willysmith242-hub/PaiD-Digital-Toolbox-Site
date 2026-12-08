@@ -19,6 +19,21 @@ jobs:
           node-version: 22
       - name: Run calculator unit tests
         run: node --test tests/steel-plate-calculator.test.mjs tests/pipe-volume-calculator.test.mjs tests/bolt-circle-calculator.test.mjs tests/bolt-circle-calculator-edge-cases.test.mjs
+      - name: Install browser smoke-test dependencies
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/paid-toolbox-http.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/modeller.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/paid-toolbox-http.log
+          exit 1
+      - name: Run parametric modeller browser smoke tests
+        run: node tests/modeller-browser-smoke.mjs
       - name: Check module syntax
         run: node --check src/steel-plate-calculator.mjs && node --check src/pipe-volume-calculator.mjs && node --check src/bolt-circle-calculator.mjs
       - name: Check patch whitespace
