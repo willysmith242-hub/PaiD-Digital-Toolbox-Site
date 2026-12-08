@@ -1,4 +1,4 @@
-const CACHE_NAME = "paid-toolbox-public-v4";
+const CACHE_NAME = "paid-toolbox-public-v5";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -16,7 +16,9 @@ const CORE_FILES = [
   "./plate-sketch.html",
   "./steel-plate-calculator.html",
   "./pipe-volume-calculator.html",
+  "./bolt-circle-calculator.html",
   "./src/pipe-volume-calculator.mjs",
+  "./src/bolt-circle-calculator.mjs",
   "./src/steel-plate-calculator.mjs"
 ];
 self.addEventListener("install", event => {
