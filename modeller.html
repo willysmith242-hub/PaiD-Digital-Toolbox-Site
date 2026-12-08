@@ -68,6 +68,7 @@
         <div id="inner-rectangle-dimensions" hidden><div class="dimension-grid"><div><label for="inner-width">Inner width (mm)</label><input id="inner-width" type="number" min="0.1" max="99999" step="any" value="40"></div><div><label for="inner-height">Inner depth (mm)</label><input id="inner-height" type="number" min="0.1" max="99999" step="any" value="30"></div></div></div>
         <div class="studio-actions">
           <button class="download-button" id="export-stl" type="button">Export STL</button>
+          <button class="reset-button" id="export-dxf" type="button">Export DXF mesh</button>
           <button class="reset-button" id="reset-model" type="button">Reset dimensions</button>
         </div>
         <p class="studio-status" id="studio-status" role="status" aria-live="polite">Ready. Dimensions are in millimetres.</p>
@@ -246,6 +247,26 @@
         status.textContent="STL export created locally. Verify the mesh and units in CAD before use.";
       } catch(error){status.textContent=error.message;status.style.color="#a33";}
     }
+    function exportDxf() {
+      try {
+        const mesh=makeMesh(), lines=["0","SECTION","2","ENTITIES"];
+        for(const face of mesh.faces){
+          const points=face.map(index=>mesh.vertices[index]);
+          // DXF 3DFACE has four corners. Repeat the third point for a triangle.
+          if(points.length===3) points.push(points[2]);
+          lines.push("0","3DFACE","8","0");
+          points.forEach((point,index)=>{
+            const group=10+index;
+            lines.push(String(group),fmt(point[0]),String(group+10),fmt(point[1]),String(group+20),fmt(point[2]));
+          });
+        }
+        lines.push("0","ENDSEC","0","EOF");
+        const blob=new Blob([lines.join("\\n")+"\\n"],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url;a.download="paid-parametric-mesh.dxf";a.hidden=true;document.body.appendChild(a);a.click();
+        setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+        status.textContent="DXF 3DFACE mesh exported locally. This is triangulated surface geometry, not editable feature history.";
+      } catch(error){status.textContent=error.message;status.style.color="#a33";}
+    }
     function reset(){shape.value="box";byId("length").value=120;byId("width").value=80;byId("height").value=50;byId("diameter").value=80;byId("cylinder-height").value=100;byId("segments").value=36;byId("inner-diameter").value=30;byId("inner-width").value=40;byId("inner-height").value=30;toggle();refresh();}
     function toggle(){const box=shape.value==="box",sphere=shape.value==="sphere",hex=shape.value==="hex-prism",tri=shape.value==="tri-prism",tube=shape.value==="hollow-cylinder",rectTube=shape.value==="rectangular-tube";byId("box-dimensions").hidden=!(box||rectTube);byId("cylinder-dimensions").hidden=box||rectTube;byId("cylinder-height").parentElement.hidden=sphere;byId("segments").parentElement.hidden=hex||tri;byId("inner-diameter-dimensions").hidden=!tube;byId("inner-rectangle-dimensions").hidden=!rectTube;if(rectTube){byId("length").previousElementSibling.textContent="Outer width (mm)";byId("width").previousElementSibling.textContent="Outer depth (mm)";byId("height").previousElementSibling.textContent="Length (mm)";}else{byId("length").previousElementSibling.textContent="Length (mm)";byId("width").previousElementSibling.textContent="Width (mm)";byId("height").previousElementSibling.textContent="Height (mm)";}}
     byId("reference-photo").addEventListener("change",event=>{
@@ -271,7 +292,7 @@
     window.addEventListener("pagehide",()=>{if(referenceImageUrl) URL.revokeObjectURL(referenceImageUrl);});
     shape.addEventListener("change",()=>{toggle();refresh();});
     inputs.forEach(input=>input.addEventListener("input",refresh));
-    byId("export-stl").addEventListener("click",exportStl);byId("reset-model").addEventListener("click",reset);
+    byId("export-stl").addEventListener("click",exportStl);byId("export-dxf").addEventListener("click",exportDxf);byId("reset-model").addEventListener("click",reset);
     refresh();
   })();
   </script>
