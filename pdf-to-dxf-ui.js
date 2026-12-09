@@ -6,6 +6,7 @@
   if (!input || !convertButton || !status) return;
 
   let selectedFile = null;
+  const MAX_PDF_BYTES = 25 * 1024 * 1024;
   const setStatus = (message, state = "info") => {
     status.textContent = message;
     status.dataset.state = state;
@@ -26,7 +27,14 @@
       setStatus("Please choose a PDF file.", "error");
       return;
     }
-    setStatus("Selected: " + selectedFile.name + ". Files are processed in this browser; they are not uploaded.");
+    if (selectedFile.size > MAX_PDF_BYTES) {
+      selectedFile = null;
+      input.value = "";
+      convertButton.disabled = true;
+      setStatus("This PDF is larger than the 25 MB local-processing limit. Reduce the file size and try again.", "error");
+      return;
+    }
+    setStatus("Selected: " + selectedFile.name + " (" + (selectedFile.size / (1024 * 1024)).toFixed(1) + " MB). Files are processed in this browser; they are not uploaded.");
   });
 
   convertButton.addEventListener("click", async () => {
@@ -39,10 +47,18 @@
       setStatus("The local conversion engine did not load. Refresh the page or try again later.", "error");
       return;
     }
+    if (selectedFile.size > MAX_PDF_BYTES) {
+      setStatus("This PDF is larger than the 25 MB local-processing limit.", "error");
+      return;
+    }
     convertButton.disabled = true;
-    setStatus("Converting PDF locally. Large drawings may take a little time…");
+    setStatus("Checking PDF and converting locally…");
     try {
       const buffer = await selectedFile.arrayBuffer();
+      const signature = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(5, buffer.byteLength)));
+      if (!signature.startsWith("%PDF-")) {
+        throw new Error("The selected file does not contain a valid PDF header.");
+      }
       const result = await engine(buffer, { includeText: includeText ? includeText.checked : true, includePaths: true });
       if (!result || typeof result.dxf !== "string" || !result.dxf.includes("SECTION") || result.dxf.length < 40) {
         throw new Error("The converter did not return a valid-looking DXF file.");
