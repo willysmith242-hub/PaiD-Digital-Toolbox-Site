@@ -1,6 +1,44 @@
 import { chromium } from "playwright";
 import fs from "node:fs/promises";
 
+
+function validateR12Dxf(source) {
+  const lines = source.replace(/\r/g, "").trimEnd().split("\n");
+  if (lines.length % 2 !== 0) throw new Error("DXF group-code/value pairs are incomplete.");
+  const pairs = [];
+  for (let i = 0; i < lines.length; i += 2) {
+    const code = Number(lines[i].trim());
+    if (!Number.isInteger(code) || code < 0) throw new Error("DXF contains an invalid group code.");
+    pairs.push([code, lines[i + 1].trim()]);
+  }
+  const markers = pairs.filter(([code]) => code === 0).map(([, value]) => value);
+  if (markers[0] !== "SECTION" || markers[1] !== "ENDSEC" || markers[2] !== "EOF") {
+    throw new Error("DXF must contain a complete ENTITIES section and EOF marker.");
+  }
+  if (pairs[1]?.[0] !== 2 || pairs[1]?.[1] !== "ENTITIES") {
+    throw new Error("DXF section must be ENTITIES.");
+  }
+  const entities = [];
+  for (let i = 2; i < pairs.length - 1;) {
+    if (pairs[i][0] !== 0) throw new Error("DXF entity does not start with group code 0.");
+    const type = pairs[i][1];
+    const start = i + 1;
+    i = start;
+    while (i < pairs.length && pairs[i][0] !== 0) i++;
+    const fields = pairs.slice(start, i);
+    const value = code => fields.find(([group]) => group === code)?.[1];
+    const numeric = codes => codes.every(code => value(code) !== undefined && Number.isFinite(Number(value(code))));
+    if (type === "LINE" && !numeric([10, 20, 30, 11, 21, 31])) throw new Error("DXF LINE has missing or non-finite coordinates.");
+    if (type === "CIRCLE" && (!numeric([10, 20, 30, 40]) || Number(value(40)) <= 0)) throw new Error("DXF CIRCLE has invalid centre or radius.");
+    if (type === "ARC" && (!numeric([10, 20, 30, 40, 50, 51]) || Number(value(40)) <= 0)) throw new Error("DXF ARC has invalid centre, radius or angles.");
+    if (!["LINE", "CIRCLE", "ARC"].includes(type)) throw new Error("Unexpected DXF entity type: " + type);
+    if (!value(8)) throw new Error("DXF entity is missing its layer name.");
+    entities.push(type);
+  }
+  if (entities.length === 0) throw new Error("DXF contains no drawable entities.");
+  return entities;
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
@@ -13,6 +51,7 @@ try {
   await page.locator("#export-dxf").click();
   let download = await downloadPromise;
   let dxf = await fs.readFile(await download.path(), "utf8");
+  validateR12Dxf(dxf);
   if ((dxf.match(/\nLINE\n/g) || []).length !== 4) throw new Error("Default plate must export four outline lines.");
   if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 2) throw new Error("Default two-hole layout must export two circles.");
   if (!dxf.includes("paid") && !dxf.includes("OUTLINE")) throw new Error("DXF outline layer is missing.");
@@ -21,6 +60,7 @@ try {
   await page.locator("#export-dxf").click();
   download = await fourHoleDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
+  validateR12Dxf(dxf);
   if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 4) throw new Error("Four-hole layout must export four circles.");
   await page.locator("#hole-pattern").selectOption("8");
   const eightHoleDownload = page.waitForEvent("download", { timeout: 10000 });
