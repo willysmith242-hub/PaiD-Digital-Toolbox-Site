@@ -113,3 +113,10 @@ Added deterministic Node tests for the service worker's fetch strategy. The test
 The service-worker test and calculator workflow passed in GitHub Actions run #48150183534 on commit `0696db87deaf9d4cce0859acd784eb84e7451c0e`: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48150183534
 
 This verifies the fetch-handler behavior under mocked service-worker APIs. It does not replace testing in Chrome/Android with the device actually offline, nor does it prove every cached third-party or browser-specific asset will work offline.
+
+
+## Mounting Plate Sketch DXF structural checks (2026-12-09)
+
+The Chromium browser smoke test now parses every downloaded R12 DXF export as group-code/value pairs. It checks the ENTITIES section and EOF marker, verifies that each LINE has finite start/end coordinates, each CIRCLE and ARC has finite centre/radius/angle data and a positive radius, and requires every entity to have a layer. The smoke test exercises the default 2-hole layout, 4-hole and 8-hole layouts, and the 6-slot layout, in addition to invalid slot and edge-offset rejection.
+
+A passing browser test verifies the file structure and the expected geometric entity types/counts. It does not prove compatibility with every CAD package or certify dimensions for fabrication. Opening the exported file in a desktop CAD application remains a manual, NOT YET VERIFIED check.
