@@ -36,6 +36,8 @@
         <select id="plate-material"><option value="7850">Carbon steel (7,850 kg/m³)</option><option value="8000">Stainless steel (8,000 kg/m³)</option><option value="2700">Aluminium (2,700 kg/m³)</option><option value="custom">Custom density</option></select>
       </label>
       <label for="plate-density">Custom density (kg/m³) <input id="plate-density" type="number" min="0.000001" step="any" value="7850" disabled></label>
+      <label for="plate-profile-allowance">Profile / chequer-pattern allowance (%) <input id="plate-profile-allowance" type="number" min="0" max="100" step="any" value="0"></label>
+
       <div class="plate-actions"><button type="submit">Calculate weight</button><a href="./index.html#calculators">Back to calculators</a></div>
     </form>
     <p id="plate-status" role="status" aria-live="polite">Ready. The default example is one 1,000 × 1,000 × 10 mm carbon-steel plate.</p>
@@ -46,8 +48,10 @@
       <div class="plate-result"><span>Material volume per plate</span><output id="plate-volume">0.010000 m³</output></div>
       <div class="plate-result"><span>Total batch mass</span><output id="plate-batch-mass">78.50 kg</output></div>
       <div class="plate-result"><span>Total batch tonnes</span><output id="plate-batch-tonnes">0.078500 t</output></div>
+      <div class="plate-result"><span>Estimated mass incl. profile allowance, per plate</span><output id="plate-adjusted-mass">78.50 kg</output></div>
+      <div class="plate-result"><span>Estimated batch mass incl. profile allowance</span><output id="plate-adjusted-batch-mass">78.50 kg</output></div>
     </section>
-    <p class="plate-warning"><strong>Important:</strong> This is a theoretical mass estimate using a flat rectangular plate profile. For chequered plate, the raised pattern is not included, so actual mass may be higher. It also excludes coatings, cut-outs, holes, tolerances and fabrication losses. It does not check structural strength, load capacity, welds or code compliance. Verify material density and dimensions before procurement or fabrication.</p>
+    <p class="plate-warning"><strong>Important:</strong> The base result is a theoretical mass estimate using a flat rectangular plate profile. The optional profile / chequer-pattern allowance is a user-entered estimate only, not a standard or manufacturer-confirmed correction. Use a supplier's certified unit mass where available. It also excludes coatings, cut-outs, holes, tolerances and fabrication losses. It does not check structural strength, load capacity, welds or code compliance. Verify material density and dimensions before procurement or fabrication.</p>
   </main>
   <script type="module">
     import { calculatePlateMass } from "./src/steel-plate-calculator.mjs";
@@ -65,7 +69,8 @@
           thickness: Number(document.querySelector("#plate-thickness").value),
           unit: document.querySelector("#plate-unit").value,
           densityKgM3: densityValue,
-          quantity: Number(document.querySelector("#plate-quantity").value)
+          quantity: Number(document.querySelector("#plate-quantity").value),
+          profileAllowancePct: Number(document.querySelector("#plate-profile-allowance").value)
         });
         document.querySelector("#plate-mass").textContent = fmt(result.massKg, 2) + " kg";
         document.querySelector("#plate-tonnes").textContent = fmt(result.massTonnes, 6) + " t";
@@ -73,6 +78,8 @@
         document.querySelector("#plate-batch-tonnes").textContent = fmt(result.totalMassTonnes, 6) + " t";
         document.querySelector("#plate-area").textContent = fmt(result.areaM2, 6) + " m²";
         document.querySelector("#plate-volume").textContent = fmt(result.volumeM3, 6) + " m³";
+        document.querySelector("#plate-adjusted-mass").textContent = fmt(result.adjustedMassKg, 2) + " kg";
+        document.querySelector("#plate-adjusted-batch-mass").textContent = fmt(result.adjustedTotalMassKg, 2) + " kg";
         status.textContent = "Calculation complete. Confirm the actual material grade and dimensions.";
       } catch (error) {
         status.textContent = error.message;
