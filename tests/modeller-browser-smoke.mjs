@@ -85,7 +85,7 @@ try {
   await page.locator("#export-stl").click();
   const precisionDownload = await precisionDownloadPromise;
   const precisionStl = await fs.readFile(await precisionDownload.path(), "utf8");
-  const precisionVertices = [...precisionStl.matchAll(/vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)/g)]
+  const precisionVertices = [...precisionStl.matchAll(/vertex\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/g)]
     .map(match => match.slice(1).map(Number));
   if (!precisionVertices.some(point => point[0] === 49.999) ||
       !precisionVertices.some(point => point[1] === 29.999)) {
