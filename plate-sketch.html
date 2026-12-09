@@ -69,6 +69,7 @@
     if(!["round","slot"].includes(shape)) throw new Error("Choose round holes or horizontal slots.");
     if(shape==="slot" && slotLength<diameter) throw new Error("Slot length must be at least its width.");
     if(offset<=radius) throw new Error("Hole centre offset must be greater than the hole radius.");
+    if(shape==="slot" && offset<=slotLength/2) throw new Error("Hole centre offset must exceed half the slot length to keep slot ends inside the plate.");
     if(offset>=length/2) throw new Error("Hole centre offset must be less than half the plate length.");
     if(count>=4 && offset>=width/2) throw new Error("For four- and six-hole patterns, offset must be less than half the plate width.");
     const endX=length/2-offset, endY=width/2-offset, openingLength=shape==="slot"?slotLength:diameter;
