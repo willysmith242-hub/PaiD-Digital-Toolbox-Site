@@ -93,8 +93,17 @@ try {
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   if (overflow) throw new Error("Mounting plate page overflows the 390px mobile viewport.");
+  // Confirm the tool is actually available after the browser loses network access.
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload({ waitUntil: "networkidle" });
+  const onlineTitle = await page.title();
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  if (await page.title() !== onlineTitle) throw new Error("Mounting plate page did not reload from the offline cache.");
+  if (!(await page.locator("#export-dxf").isVisible())) throw new Error("Mounting plate export control is unavailable offline.");
+  await page.context().setOffline(false);
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
-  console.log("PASS: mounting plate exports 2/4/8-hole circles and six-slot DXF geometry, rejects invalid slot width and edge offset, and fits a 390px mobile viewport.");
+  console.log("PASS: mounting plate exports 2/4/8-hole circles and six-slot DXF geometry, rejects invalid slot width and edge offset, fits a 390px mobile viewport, and reloads offline from the service-worker cache.");
 } finally {
   await browser.close();
 }
