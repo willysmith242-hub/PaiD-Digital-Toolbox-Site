@@ -45,6 +45,10 @@ try {
   await page.locator("#export-dxf").click();
   const status = await page.locator("#plate-status").innerText();
   if (!status.includes("greater than the hole radius")) throw new Error("Unsafe hole edge offset was not rejected.");
+  await page.locator("#edge-offset").fill("10");
+  if (!(await page.locator("#plate-status").innerText()).includes("exceed half the slot length")) {
+    throw new Error("A slot extending beyond the plate end edge was not rejected.");
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   if (overflow) throw new Error("Mounting plate page overflows the 390px mobile viewport.");
   if (errors.length) throw new Error("Browser errors: " + errors.join("; "));
