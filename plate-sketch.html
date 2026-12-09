@@ -75,7 +75,8 @@
     const endX=length/2-offset, endY=width/2-offset, openingLength=shape==="slot"?slotLength:diameter;
     if(count===2 && width<=openingLength) throw new Error("Plate width must exceed the opening length.");
     if(count===4 && (length-2*offset<=openingLength || width-2*offset<=diameter)) throw new Error("Four-hole spacing must exceed the opening size.");
-    if(count===6 && (length-2*offset<=2*openingLength || width-2*offset<=diameter)) throw new Error("Six-hole pattern needs enough room for three columns and two rows.");\n    if(count===8 && ((length-2*offset)/3<=openingLength || width-2*offset<=diameter)) throw new Error("Eight-hole pattern needs enough room for four columns and two rows.");
+    if(count===6 && (length-2*offset<=2*openingLength || width-2*offset<=diameter)) throw new Error("Six-hole pattern needs enough room for three columns and two rows.");
+    if(count===8 && ((length-2*offset)/3<=openingLength || width-2*offset<=diameter)) throw new Error("Eight-hole pattern needs enough room for four columns and two rows.");
     const xs=count===6?[-endX,0,endX]:count===8?[-endX,-endX/3,endX/3,endX]:[-endX,endX], ys=count===2?[0]:[endY,-endY];
     const holes=ys.flatMap(y=>xs.map(x=>[x,y]));
     return {length,width,thickness,diameter,offset,slotLength,shape,holes};
