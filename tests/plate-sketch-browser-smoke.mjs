@@ -19,7 +19,7 @@ function validateR12Dxf(source) {
     throw new Error("DXF section must be ENTITIES.");
   }
   const entities = [];
-  for (let i = 2; i < pairs.length - 1;) {
+  for (let i = 2; i < pairs.length - 1 && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC");) {
     if (pairs[i][0] !== 0) throw new Error("DXF entity does not start with group code 0.");
     const type = pairs[i][1];
     const start = i + 1;
