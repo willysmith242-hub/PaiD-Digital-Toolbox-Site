@@ -27,7 +27,8 @@
     <form id="plate-form" class="plate-form">
       <label for="plate-width">Width <input id="plate-width" type="number" min="0.000001" step="any" value="1000" required></label>
       <label for="plate-length">Length <input id="plate-length" type="number" min="0.000001" step="any" value="1000" required></label>
-      <label for="plate-thickness">Thickness <input id="plate-thickness" type="number" min="0.000001" step="any" value="10" required></label>\n      <label for="plate-quantity">Number of plates <input id="plate-quantity" type="number" min="1" step="1" value="1" required></label>
+      <label for="plate-thickness">Thickness <input id="plate-thickness" type="number" min="0.000001" step="any" value="10" required></label>
+      <label for="plate-quantity">Number of plates <input id="plate-quantity" type="number" min="1" step="1" value="1" required></label>
       <label for="plate-unit">Dimension unit
         <select id="plate-unit"><option value="mm" selected>Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="m">Metres (m)</option><option value="in">Inches (in)</option></select>
       </label>
@@ -42,7 +43,9 @@
       <div class="plate-result"><span>Estimated mass</span><output id="plate-mass">78.50 kg</output></div>
       <div class="plate-result"><span>Metric tonnes</span><output id="plate-tonnes">0.078500 t</output></div>
       <div class="plate-result"><span>Surface area</span><output id="plate-area">1.000000 m²</output></div>
-      <div class="plate-result"><span>Material volume per plate</span><output id="plate-volume">0.010000 m³</output></div>\n      <div class="plate-result"><span>Total batch mass</span><output id="plate-batch-mass">78.50 kg</output></div>\n      <div class="plate-result"><span>Total batch tonnes</span><output id="plate-batch-tonnes">0.078500 t</output></div>
+      <div class="plate-result"><span>Material volume per plate</span><output id="plate-volume">0.010000 m³</output></div>
+      <div class="plate-result"><span>Total batch mass</span><output id="plate-batch-mass">78.50 kg</output></div>
+      <div class="plate-result"><span>Total batch tonnes</span><output id="plate-batch-tonnes">0.078500 t</output></div>
     </section>
     <p class="plate-warning"><strong>Important:</strong> This is a theoretical mass estimate for a solid rectangular plate. It excludes coatings, cut-outs, holes, tolerances and fabrication losses. It does not check structural strength, load capacity, welds or code compliance. Verify material density and dimensions before procurement or fabrication.</p>
   </main>
@@ -61,10 +64,13 @@
           length: Number(document.querySelector("#plate-length").value),
           thickness: Number(document.querySelector("#plate-thickness").value),
           unit: document.querySelector("#plate-unit").value,
-          densityKgM3: densityValue
+          densityKgM3: densityValue,
+          quantity: Number(document.querySelector("#plate-quantity").value)
         });
         document.querySelector("#plate-mass").textContent = fmt(result.massKg, 2) + " kg";
-        document.querySelector("#plate-tonnes").textContent = fmt(result.massTonnes, 6) + " t";\n        document.querySelector("#plate-batch-mass").textContent = fmt(result.totalMassKg, 2) + " kg";\n        document.querySelector("#plate-batch-tonnes").textContent = fmt(result.totalMassTonnes, 6) + " t";
+        document.querySelector("#plate-tonnes").textContent = fmt(result.massTonnes, 6) + " t";
+        document.querySelector("#plate-batch-mass").textContent = fmt(result.totalMassKg, 2) + " kg";
+        document.querySelector("#plate-batch-tonnes").textContent = fmt(result.totalMassTonnes, 6) + " t";
         document.querySelector("#plate-area").textContent = fmt(result.areaM2, 6) + " m²";
         document.querySelector("#plate-volume").textContent = fmt(result.volumeM3, 6) + " m³";
         status.textContent = "Calculation complete. Confirm the actual material grade and dimensions.";
