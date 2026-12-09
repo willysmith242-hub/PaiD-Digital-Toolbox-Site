@@ -41,3 +41,8 @@ The development branch includes `plate-sketch.html`, a local 2D layout tool for 
 The development branch now supports a plate quantity input and reports both the theoretical mass per plate and the total batch mass in kilograms and metric tonnes. It accepts millimetres, centimetres, metres and inches, with carbon steel, stainless steel, aluminium or a custom density. Input and calculated values are checked for invalid, underflowing, overflowing and unsafe quantity values.
 
 The calculation treats the plate as a flat solid rectangular profile. It does not add the raised pattern mass for chequered plate, coatings, cut-outs or fabrication allowances. The result is an estimate only and should be checked against the supplier's certified mass or actual weighing before purchase, transport or lifting. The quantity and batch calculation tests and browser smoke checks passed in GitHub Actions run #48355806458: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48355806458
+
+
+### Chequered and profiled plate estimates
+
+The steel plate calculator now accepts an optional, user-entered profile / chequer-pattern mass allowance (0–100%). It displays the flat-plate theoretical mass separately from the adjusted estimate so the two are not confused. The allowance is not a manufacturer correction factor; use a supplier's certified unit mass or technical data whenever available. The calculator does not infer the true raised-pattern mass from plate dimensions alone.
