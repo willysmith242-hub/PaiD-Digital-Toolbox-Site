@@ -12,7 +12,7 @@ function validateR12Dxf(source) {
     pairs.push([code, lines[i + 1].trim()]);
   }
   const markers = pairs.filter(([code]) => code === 0).map(([, value]) => value);
-  if (markers[0] !== "SECTION" || markers[1] !== "ENDSEC" || markers[2] !== "EOF") {
+  if (markers[0] !== "SECTION" || markers.at(-2) !== "ENDSEC" || markers.at(-1) !== "EOF") {
     throw new Error("DXF must contain a complete ENTITIES section and EOF marker.");
   }
   if (pairs[1]?.[0] !== 2 || pairs[1]?.[1] !== "ENTITIES") {
