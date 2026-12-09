@@ -35,3 +35,15 @@ test("rejects unsupported units and numeric overflow", () => {
   assert.throws(() => calculatePipeVolume({ outsideDiameter: 1e308, wallThickness: 1, length: 1e308 }), /supported numeric range/);
   assert.throws(() => calculatePipeVolume({ outsideDiameter: 1e153, wallThickness: 1, length: 100, unit: "m" }), /supported numeric range/);
 });
+
+test("rejects positive dimensions whose converted geometry or volume underflows to zero", () => {
+  assert.throws(
+    () => calculatePipeVolume({
+      outsideDiameter: 1e-320,
+      wallThickness: 1e-321,
+      length: 1e-320,
+      unit: "m"
+    }),
+    /supported numeric range/
+  );
+});
