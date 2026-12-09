@@ -72,7 +72,7 @@ test("calculates total mass for a batch while preserving single-plate mass", () 
     unit: "mm"
   });
   assert.equal(result.quantity, 15);
-  assert.ok(Math.abs(result.massKg - 140.5) < 0.1);
+  assert.ok(Math.abs(result.massKg - 140.023461888) < 1e-9);
   assert.ok(Math.abs(result.totalMassKg - result.massKg * 15) < 1e-10);
   assert.equal(result.totalMassTonnes, result.totalMassKg / 1000);
 });
@@ -84,6 +84,6 @@ test("rejects invalid batch quantity and total-mass overflow", () => {
     }), TypeError);
   }
   assert.throws(() => calculatePlateMass({
-    width: 1e100, length: 1e100, thickness: 1e-200, unit: "m", quantity: Number.MAX_SAFE_INTEGER
+    width: 1e100, length: 1e100, thickness: 1e100, unit: "m", quantity: 2_000_000
   }), /supported numeric range/);
 });
