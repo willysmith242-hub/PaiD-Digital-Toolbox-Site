@@ -31,6 +31,22 @@ try {
   if (layout.width > layout.viewport + 1) throw new Error("Mobile layout overflows horizontally: " + JSON.stringify(layout));
   await page.locator("#pdf-file").waitFor({ state: "visible" });
   await page.locator("#pdf-convert-button").waitFor({ state: "visible" });
+  // Reject a file that merely has a .pdf extension but lacks the PDF signature.
+  await page.locator("#pdf-file").setInputFiles({
+    name: "not-a-real-pdf.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("NOT A PDF", "utf8")
+  });
+  await page.locator("#pdf-convert-button").click();
+  await page.waitForFunction(() => (document.querySelector("#pdf-converter-status")?.textContent || "").includes("valid PDF header"));
+  // Enforce the browser-only 25 MiB cap before reading the file into memory.
+  await page.locator("#pdf-file").setInputFiles({
+    name: "oversized.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(25 * 1024 * 1024 + 1)
+  });
+  const oversizedStatus = await page.locator("#pdf-converter-status").innerText();
+  if (!oversizedStatus.includes("25 MB")) throw new Error("Oversized PDF was not rejected by the 25 MB limit: " + oversizedStatus);
   await page.locator("#pdf-file").setInputFiles({
     name: "paid-vector-smoke-test.pdf",
     mimeType: "application/pdf",
