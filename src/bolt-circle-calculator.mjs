@@ -7,7 +7,10 @@ export function calculateBoltCircle({ pitchCircleDiameter, holeCount, startAngle
   const stepDegrees = 360 / holeCount;
   const holes = Array.from({ length: holeCount }, (_, index) => {
     const angleDegrees = startAngleDegrees + index * stepDegrees;
-    const radians = angleDegrees * Math.PI / 180;
+    // Keep trigonometric inputs bounded; very large finite angles lose
+    // useful argument-reduction precision when passed directly to sin/cos.
+    const normalizedAngleDegrees = ((angleDegrees % 360) + 360) % 360;
+    const radians = normalizedAngleDegrees * Math.PI / 180;
     const x = radius * Math.cos(radians), y = radius * Math.sin(radians);
     if (![angleDegrees, x, y].every(Number.isFinite)) throw new RangeError("Inputs produce coordinates outside the supported numeric range.");
     return Object.freeze({ index: index + 1, angleDegrees, x, y });
