@@ -27,7 +27,7 @@ try {
   await page.locator("#export-dxf").click();
   download = await eightHoleDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
-  if ((dxf.match(/\\nCIRCLE\\n/g) || []).length !== 8) throw new Error("Eight-hole layout must export eight circles.");
+  if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 8) throw new Error("Eight-hole layout must export eight circles.");
   await page.locator("#hole-pattern").selectOption("6");
   await page.locator("#hole-shape").selectOption("slot");
   const sixSlotDownload = page.waitForEvent("download", { timeout: 10000 });
