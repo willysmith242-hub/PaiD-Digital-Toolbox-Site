@@ -1,4 +1,4 @@
-const CACHE_NAME = "paid-toolbox-public-v6";
+const CACHE_NAME = "paid-toolbox-public-v7";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ const CORE_FILES = [
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(CORE_FILES);
+    // Cache each core asset independently. addAll() is atomic: one stale or\n    // optional path returning 404 would reject the whole install and leave\n    // navigator.serviceWorker.ready pending forever on the standalone tools.\n    const results = await Promise.allSettled(CORE_FILES.map(path => cache.add(path)));\n    const failed = results.flatMap((result, index) => result.status === "rejected" ? [CORE_FILES[index]] : []);\n    if (failed.length) console.warn("PaiD offline cache skipped unavailable assets:", failed);
     await self.skipWaiting();
   })());
 });
