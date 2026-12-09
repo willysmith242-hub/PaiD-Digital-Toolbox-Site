@@ -20,3 +20,12 @@ test("returns immutable results",()=>{
  const r=calculateBoltCircle({pitchCircleDiameter:150,holeCount:6});
  assert.equal(Object.isFrozen(r),true); assert.equal(Object.isFrozen(r.holes),true); assert.equal(Object.isFrozen(r.holes[0]),true);
 });
+
+test("normalizes very large finite angular offsets before trigonometry", () => {
+ const angle = 1e+200;
+ const normalized = ((angle % 360) + 360) % 360;
+ const actual = calculateBoltCircle({ pitchCircleDiameter: 250, holeCount: 12, startAngleDegrees: angle });
+ const expected = calculateBoltCircle({ pitchCircleDiameter: 250, holeCount: 12, startAngleDegrees: normalized });
+ assert.ok(Math.abs(actual.holes[0].x - expected.holes[0].x) < 1e-10);
+ assert.ok(Math.abs(actual.holes[0].y - expected.holes[0].y) < 1e-10);
+});
