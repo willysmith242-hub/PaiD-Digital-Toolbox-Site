@@ -30,11 +30,14 @@ test("supports the maximum 360-hole layout with finite coordinates", () => {
   assert.ok(Math.abs(result.stepDegrees - 1) < 1e-12);
 });
 
-test("rejects angles that overflow during degree-to-radian conversion", () => {
-  assert.throws(
-    () => calculateBoltCircle({ pitchCircleDiameter: 100, holeCount: 4, startAngleDegrees: Number.MAX_VALUE }),
-    /outside the supported numeric range/
-  );
+test("normalizes the largest finite angle before degree-to-radian conversion", () => {
+  const result = calculateBoltCircle({
+    pitchCircleDiameter: 100,
+    holeCount: 4,
+    startAngleDegrees: Number.MAX_VALUE
+  });
+  assert.equal(result.holes.length, 4);
+  assert.ok(result.holes.every(hole => Number.isFinite(hole.x) && Number.isFinite(hole.y)));
 });
 
 test("rejects non-finite start angles", () => {
