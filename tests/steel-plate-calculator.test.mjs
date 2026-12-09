@@ -110,7 +110,7 @@ test("rejects profile allowances outside the documented 0 to 100 percent range",
 
 test("rejects adjusted mass overflow", () => {
   assert.throws(() => calculatePlateMass({
-    width: 1e100, length: 1e100, thickness: 1e100, unit: "m",
+    width: 1.5e304, length: 1, thickness: 1, unit: "m",
     profileAllowancePct: 100
   }), /supported numeric range/);
 });
