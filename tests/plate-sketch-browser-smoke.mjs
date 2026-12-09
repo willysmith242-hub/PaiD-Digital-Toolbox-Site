@@ -24,7 +24,7 @@ function validateR12Dxf(source) {
     const type = pairs[i][1];
     const start = i + 1;
     i = start;
-    while (i < pairs.length && pairs[i][0] !== 0) i++;
+    while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) { if (pairs[i][0] === 0) break; i++; }
     const fields = pairs.slice(start, i);
     const value = code => fields.find(([group]) => group === code)?.[1];
     const numeric = codes => codes.every(code => value(code) !== undefined && Number.isFinite(Number(value(code))));
@@ -67,6 +67,7 @@ try {
   await page.locator("#export-dxf").click();
   download = await eightHoleDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
+  validateR12Dxf(dxf);
   if ((dxf.match(/\nCIRCLE\n/g) || []).length !== 8) throw new Error("Eight-hole layout must export eight circles.");
   await page.locator("#hole-pattern").selectOption("6");
   await page.locator("#hole-shape").selectOption("slot");
@@ -74,6 +75,7 @@ try {
   await page.locator("#export-dxf").click();
   download = await sixSlotDownload;
   dxf = await fs.readFile(await download.path(), "utf8");
+  validateR12Dxf(dxf);
   if ((dxf.match(/\nARC\n/g) || []).length !== 12) throw new Error("Six slots must export twelve semicircular arcs.");
   if ((dxf.match(/\nLINE\n/g) || []).length !== 16) throw new Error("Six slots plus plate outline must export sixteen lines.");
   await page.locator("#slot-length").fill("10");
