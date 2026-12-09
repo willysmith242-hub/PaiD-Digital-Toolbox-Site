@@ -74,6 +74,34 @@ try {
   const status = await page.locator("#studio-status").innerText();
   if (!status.includes("Both inner dimensions must be smaller")) throw new Error("Invalid inner dimension was not rejected: " + status);
 
+  // Thin-wall dimensions must survive STL formatting without collapsing.
+  await page.locator("#shape").selectOption("rectangular-tube");
+  await page.locator("#length").fill("100");
+  await page.locator("#width").fill("60");
+  await page.locator("#height").fill("200");
+  await page.locator("#inner-width").fill("99.998");
+  await page.locator("#inner-height").fill("59.998");
+  const precisionDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.locator("#export-stl").click();
+  const precisionDownload = await precisionDownloadPromise;
+  const precisionStl = await fs.readFile(await precisionDownload.path(), "utf8");
+  const precisionVertices = [...precisionStl.matchAll(/vertex\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)\\s+(-?[\\d.]+)/g)]
+    .map(match => match.slice(1).map(Number));
+  if (!precisionVertices.some(point => point[0] === 49.999) ||
+      !precisionVertices.some(point => point[1] === 29.999)) {
+    throw new Error("STL export rounded thin-wall inner dimensions and collapsed the 0.001 mm wall.");
+  }
+  const precisionFacets = precisionStl.split(/(?=facet normal)/).filter(block => block.startsWith("facet normal"));
+  for (const block of precisionFacets) {
+    const points = block.split(String.fromCharCode(10))
+      .map(line => line.trim()).filter(line => line.startsWith("vertex "))
+      .map(line => line.split(" ").filter(Boolean).slice(1).map(Number));
+    if (points.length !== 3) throw new Error("Thin-wall STL facet is malformed.");
+    const u=points[1].map((value,i)=>value-points[0][i]), w=points[2].map((value,i)=>value-points[0][i]);
+    const area2=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);
+    if (!(area2 > 0)) throw new Error("Thin-wall STL export contains a zero-area facet.");
+  }
+
   // Exercise every supported primitive through the actual browser STL export.
   await page.locator("#inner-width").fill("40");
   for (const shape of ["box","cylinder","cone","sphere","hex-prism","tri-prism","hollow-cylinder","rectangular-tube"]) {
