@@ -17,7 +17,10 @@ export function calculatePlateMass({ width, length, thickness, unit = "mm", dens
       throw new TypeError(name + " must be a finite number greater than zero.");
     }
   }
-  if (!Number.isSafeInteger(quantity) || quantity <= 0) {\n    throw new TypeError("quantity must be a positive safe integer.");\n  }\n  const factor = UNIT_TO_METRES[unit];
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+    throw new TypeError("quantity must be a positive safe integer.");
+  }
+  const factor = UNIT_TO_METRES[unit];
   if (!factor) throw new TypeError("Unit must be mm, cm, m or in.");
   const widthM = width * factor;
   const lengthM = length * factor;
@@ -25,14 +28,18 @@ export function calculatePlateMass({ width, length, thickness, unit = "mm", dens
   const areaM2 = widthM * lengthM;
   const volumeM3 = areaM2 * thicknessM;
   const massKg = volumeM3 * densityKgM3;
-  if (![widthM, lengthM, thicknessM, areaM2, volumeM3, massKg].every(Number.isFinite) ||
-      [widthM, lengthM, thicknessM, areaM2, volumeM3, massKg].some(value => value <= 0)) {
-    throw new RangeError("Dimensions produce a result outside the supported numeric range.");
+  const totalMassKg = massKg * quantity;
+  if (![widthM, lengthM, thicknessM, areaM2, volumeM3, massKg, totalMassKg].every(Number.isFinite) ||
+      [widthM, lengthM, thicknessM, areaM2, volumeM3, massKg, totalMassKg].some(value => value <= 0)) {
+    throw new RangeError("Dimensions or quantity produce a result outside the supported numeric range.");
   }
   return Object.freeze({
     areaM2,
     volumeM3,
     massKg,
-    massTonnes: massKg / 1000
+    massTonnes: massKg / 1000,
+    quantity,
+    totalMassKg,
+    totalMassTonnes: totalMassKg / 1000
   });
 }
