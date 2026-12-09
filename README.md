@@ -34,3 +34,10 @@ The automated Chromium workflow now exercises the modeller on a phone-sized view
 ## Mounting Plate Sketch
 
 The development branch includes `plate-sketch.html`, a local 2D layout tool for rectangular mounting plates with two-hole, four-hole or six-hole patterns. Openings can be round holes or horizontal obround slots. It validates hole edge offsets, pattern spacing and slot dimensions, previews the layout, and exports a simple ASCII AutoCAD R12 DXF using circles for round holes and lines plus semicircular arcs for slots. Plate thickness is reference information only and is not modelled in 3D. R12 DXF does not reliably carry drawing units, so confirm millimetres when opening the file in CAD. The browser test checks two- and four-hole circle counts, six-slot line/arc geometry, invalid slot and edge-offset rejection, offline cache inclusion and a phone-sized viewport. This is a drawing aid, not an engineering design or fabrication certification.
+
+
+## Steel Plate Weight Calculator
+
+The development branch now supports a plate quantity input and reports both the theoretical mass per plate and the total batch mass in kilograms and metric tonnes. It accepts millimetres, centimetres, metres and inches, with carbon steel, stainless steel, aluminium or a custom density. Input and calculated values are checked for invalid, underflowing, overflowing and unsafe quantity values.
+
+The calculation treats the plate as a flat solid rectangular profile. It does not add the raised pattern mass for chequered plate, coatings, cut-outs or fabrication allowances. The result is an estimate only and should be checked against the supplier's certified mass or actual weighing before purchase, transport or lifting. The quantity and batch calculation tests and browser smoke checks passed in GitHub Actions run #48355806458: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48355806458
