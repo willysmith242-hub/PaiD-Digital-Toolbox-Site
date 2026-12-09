@@ -134,7 +134,7 @@ try {
     }
   }
   for (const entity of dxfEntities) {
-    const pairs = entity.trim().split(/\\r?\\n/);
+    const pairs = entity.trim().split(/\r?\n/);
     const values = new Map();
     for (let i = 0; i + 1 < pairs.length; i += 2) values.set(pairs[i], pairs[i + 1]);
     const vertex = index => ["X","Y","Z"].map(axis => {
