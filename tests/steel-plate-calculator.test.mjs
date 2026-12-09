@@ -62,3 +62,28 @@ test("rejects non-zero dimensions whose calculated volume underflows to zero", (
     /supported numeric range/
   );
 });
+
+test("calculates total mass for a batch while preserving single-plate mass", () => {
+  const result = calculatePlateMass({
+    width: 1219.2,
+    length: 2438.4,
+    thickness: 6,
+    quantity: 15,
+    unit: "mm"
+  });
+  assert.equal(result.quantity, 15);
+  assert.ok(Math.abs(result.massKg - 140.5) < 0.1);
+  assert.ok(Math.abs(result.totalMassKg - result.massKg * 15) < 1e-10);
+  assert.equal(result.totalMassTonnes, result.totalMassKg / 1000);
+});
+
+test("rejects invalid batch quantity and total-mass overflow", () => {
+  for (const quantity of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => calculatePlateMass({
+      width: 1000, length: 1000, thickness: 10, quantity
+    }), TypeError);
+  }
+  assert.throws(() => calculatePlateMass({
+    width: 1e100, length: 1e100, thickness: 1e-200, unit: "m", quantity: Number.MAX_SAFE_INTEGER
+  }), /supported numeric range/);
+});
