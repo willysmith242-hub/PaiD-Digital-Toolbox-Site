@@ -11,13 +11,13 @@ const UNIT_TO_METRES = Object.freeze({
   in: 0.0254
 });
 
-export function calculatePlateMass({ width, length, thickness, unit = "mm", densityKgM3 = DENSITIES_KG_M3.carbonSteel }) {
+export function calculatePlateMass({ width, length, thickness, unit = "mm", densityKgM3 = DENSITIES_KG_M3.carbonSteel, quantity = 1 }) {
   for (const [name, value] of Object.entries({ width, length, thickness, densityKgM3 })) {
     if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
       throw new TypeError(name + " must be a finite number greater than zero.");
     }
   }
-  const factor = UNIT_TO_METRES[unit];
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) {\n    throw new TypeError("quantity must be a positive safe integer.");\n  }\n  const factor = UNIT_TO_METRES[unit];
   if (!factor) throw new TypeError("Unit must be mm, cm, m or in.");
   const widthM = width * factor;
   const lengthM = length * factor;
