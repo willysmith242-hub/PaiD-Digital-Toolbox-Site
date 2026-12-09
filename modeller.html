@@ -98,7 +98,7 @@
     let referenceOpacity = 0.25;
     const shape = byId("shape"), preview = byId("model-preview"), status = byId("studio-status");
     const inputs = ["length","width","height","diameter","cylinder-height","segments","inner-diameter","inner-width","inner-height"].map(byId);
-    const fmt = n => Number(n.toFixed(2)).toString();
+    const fmt = n => Number(n.toFixed(6)).toString();
     function readNumber(id, min, max, integer) {
       const input = byId(id), value = Number(input.value);
       if (input.value.trim() === "" || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
