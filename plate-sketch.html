@@ -103,7 +103,7 @@
     ];
     const body=["0","SECTION","2","ENTITIES",...entities,"0","ENDSEC","0","EOF"].join("\n")+"\n";
     const blob=new Blob([body],{type:"application/dxf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="paid-mounting-plate-r12.dxf";a.hidden=true;document.body.appendChild(a);a.click();
+    a.href=url;a.download="paid-mounting-plate-r12.dxf";a.style.position="fixed";a.style.left="-10000px";a.style.opacity="0";document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
     $("plate-status").textContent="R12 DXF created locally. Confirm drawing units and dimensions in CAD.";
   }
