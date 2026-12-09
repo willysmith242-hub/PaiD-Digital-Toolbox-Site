@@ -87,3 +87,30 @@ test("rejects invalid batch quantity and total-mass overflow", () => {
     width: 1e100, length: 1e100, thickness: 1e100, unit: "m", quantity: 2_000_000
   }), /supported numeric range/);
 });
+
+
+test("applies an explicitly user-entered profile allowance without changing flat mass", () => {
+  const result = calculatePlateMass({
+    width: 1000, length: 1000, thickness: 10, quantity: 4, profileAllowancePct: 8
+  });
+  assert.equal(result.massKg, 78.5);
+  assert.equal(result.totalMassKg, 314);
+  assert.equal(result.adjustedMassKg, 84.78);
+  assert.equal(result.adjustedTotalMassKg, 339.12);
+  assert.equal(result.profileAllowancePct, 8);
+});
+
+test("rejects profile allowances outside the documented 0 to 100 percent range", () => {
+  for (const profileAllowancePct of [-0.01, 100.01, NaN, Infinity, "8"]) {
+    assert.throws(() => calculatePlateMass({
+      width: 1000, length: 1000, thickness: 10, profileAllowancePct
+    }), TypeError);
+  }
+});
+
+test("rejects adjusted mass overflow", () => {
+  assert.throws(() => calculatePlateMass({
+    width: 1e100, length: 1e100, thickness: 1e100, unit: "m",
+    profileAllowancePct: 100
+  }), /supported numeric range/);
+});
