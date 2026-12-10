@@ -38,3 +38,16 @@ Calculator outputs are estimates, not certified design values. In particular, fl
 - PDF conversion and modelling are intended to run locally in the browser. The browser smoke tests check that the tested workflows do not issue unexpected non-GET requests.
 - Do not upload confidential project drawings to third-party tools.
 - Do not use exported geometry as fabrication approval without checking it in CAD and against the controlling engineering documents.
+
+
+## Development preview artifact (2026-12-10)
+
+A separate development-only packaging workflow has now been added. It runs on pushes to `development/2026-12-07-parallel` and does not deploy GitHub Pages or touch `main`.
+
+- Preview build: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48487419598
+- Result: **success** on commit `dd9a520d940c08a553e8fd6754110372b72776ea`.
+- Artifact: `PaiD-Digital-Toolbox-development-preview` (ZIP, 1,200,067 bytes).
+- Artifact expires: 2026-12-24.
+- SHA-256: `d2db666e1df409da066c6dba0d5349533236e6fb4773f02608b85da8d9d80b56`.
+
+Download the artifact from the workflow run's Artifacts section while signed in to GitHub. This is a development preview, not a public production release. Physical Android and desktop CAD checks remain outstanding.
