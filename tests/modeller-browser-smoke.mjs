@@ -10,6 +10,17 @@ try {
   page.on("request", request => {
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) nonGetRequests.push(request.method() + " " + request.url());
   });
+  // Capture generated Blob contents as well as browser download events. Some
+  // headless Chromium builds do not emit a download event for application/dxf,
+  // even though the export creates a valid Blob URL and clicks its anchor.
+  await page.addInitScript(() => {
+    window.__paidDownloadBlobs = [];
+    const createObjectURL = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = blob => {
+      window.__paidDownloadBlobs.push(blob.text());
+      return createObjectURL(blob);
+    };
+  });
   await page.goto("http://127.0.0.1:4173/modeller.html", { waitUntil: "networkidle" });
   const tinyPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l5sAAAAASUVORK5CYII=", "base64");
   await page.locator("#reference-photo").setInputFiles({ name: "reference.png", mimeType: "image/png", buffer: tinyPng });
@@ -147,10 +158,13 @@ try {
   }
 
   // DXF export must contain valid ASCII 3DFACE entities for the selected mesh.
-  const dxfDownloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.evaluate(() => { window.__paidDownloadBlobs = []; });
   await page.locator("#export-dxf").click();
-  const dxfDownload = await dxfDownloadPromise;
-  const dxf = await fs.readFile(await dxfDownload.path(), "utf8");
+  const dxf = await page.evaluate(async () => {
+    const blobs = window.__paidDownloadBlobs || [];
+    if (!blobs.length) throw new Error("DXF export did not create a downloadable Blob.");
+    return await blobs[blobs.length - 1];
+  });
   if (!dxf.startsWith("0\nSECTION\n2\nENTITIES\n") || !dxf.trimEnd().endsWith("0\nEOF")) {
     throw new Error("DXF export is missing the required SECTION/ENTITIES/EOF structure.");
   }
