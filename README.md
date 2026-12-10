@@ -14,9 +14,9 @@ This repository contains the public website version of PaiD Digital Toolbox. The
 - Dimension-driven 3D starter modeller and 2D mounting-plate DXF sketch
 
 ## PDF-to-DXF status
-The feature is being integrated on the separate `feature/pdf-dxf-engine` branch. The build workflow installs the open-source `pdf-to-dxf` package and bundles the engine and its PDF worker as local website assets. This is intended to avoid uploading selected drawings to a conversion service.
+The development branch bundles the open-source `pdf-to-dxf` engine and its PDF worker as local website assets. The tested browser workflow converts representative vector-PDF and curve-PDF fixtures and inspects the generated DXF output. The conversion is intended to run locally in the browser rather than uploading drawings to a conversion service.
 
-A successful bundle build does **not** prove the converter works correctly in a browser or that the output is accurate. The converter is not considered verified until a real vector PDF is converted, the DXF opens in CAD, and scale/geometry are checked. Scanned/image-only PDFs may not contain extractable vector paths.
+The converter remains **beta**. Passing browser tests does not establish compatibility with every PDF or desktop CAD application. Scanned/image-only PDFs may not contain extractable vector paths. Check scale, geometry and units in desktop CAD before relying on an exported drawing. The latest development verification is workflow #48481543595: https://github.com/willysmith242-hub/PaiD-Digital-Toolbox-Site/actions/runs/48481543595.
 
 ## Publish with GitHub Pages
 In this repository, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. GitHub should display the published URL after deployment completes.
