@@ -1,0 +1,56 @@
+name: Build PaiD Digital Toolbox development preview
+
+on:
+  push:
+    branches: ["development/2026-12-07-parallel"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolbox-development-preview
+  cancel-in-progress: true
+
+jobs:
+  package-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build PDF-to-DXF engine from source
+        run: |
+          git clone --depth 1 https://github.com/ek-mc/pdf-to-dxf.git converter-src
+          corepack enable
+          cd converter-src
+          pnpm install --no-frozen-lockfile
+          pnpm run build:lib
+          pnpm test
+          test -s dist/pdf-to-dxf.mjs
+      - name: Bundle local converter assets
+        run: |
+          npm install --no-save --no-package-lock vite@8
+          mkdir -p vendor
+          npx vite build --config vite.pdfdxf.config.js
+          test -s vendor/pdf-to-dxf.bundle.js
+          cp converter-src/node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/build/pdf.worker.min.mjs vendor/pdf-worker-pdf.worker.min.mjs
+          test -s vendor/pdf-worker-pdf.worker.min.mjs
+      - name: Package static preview
+        run: |
+          mkdir -p dist-preview
+          rsync -a --exclude='.git' --exclude='converter-src' --exclude='node_modules' --exclude='dist-preview' ./ dist-preview/
+          cd dist-preview
+          zip -qr ../PaiD-Digital-Toolbox-development-preview.zip .
+          cd ..
+          test -s PaiD-Digital-Toolbox-development-preview.zip
+      - name: Upload downloadable development preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaiD-Digital-Toolbox-development-preview
+          path: PaiD-Digital-Toolbox-development-preview.zip
+          if-no-files-found: error
+          retention-days: 14
